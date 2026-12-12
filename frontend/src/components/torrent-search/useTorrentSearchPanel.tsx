@@ -169,7 +169,8 @@ export function useTorrentSearchPanel({ seedrFiles, seedrDeletedFolderIds, onPre
       setRegionalTvModes(view.regionalTvModes ?? regionalTvModes);
       setFranchiseGridPage(view.franchiseGridPage ?? 1);
       setExpandedSearchGroupKey(view.expandedSearchGroupKey ?? null);
-      setNexStreamEpisodePicker(view.nexStreamEpisodePicker ?? null);
+      // Same as the Yenime picker below: the picker's own state is not kept in the history entry, so restoring it gave an empty dialog.
+      setNexStreamEpisodePicker(null);
       setNexStreamPlayer(view.nexStreamPlayer ?? null);
       setNexStreamSelectedSeason(view.nexStreamSelectedSeason ?? 1);
       setNexStreamSeasons(view.nexStreamSeasons ?? []);
