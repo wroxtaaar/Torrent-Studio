@@ -45,11 +45,10 @@ export const HomeShowcase: React.FC = () => {
       try {
         const [hollywood, bollywood] = await Promise.all([api.getSectionCache('hollywood'), api.getSectionCache('bollywood')]);
         if (cancelled) return;
-        const loaded: Row[] = [
+        setRows([
           { section: 'hollywood', heading: 'Trending in Hollywood', picks: picksFrom(hollywood, 'trending') },
           { section: 'bollywood', heading: 'Trending in Bollywood', picks: picksFrom(bollywood, 'trending') },
-        ];
-        setRows(loaded.filter(row => row.picks.length > 0));
+        ].filter(row => row.picks.length > 0));
       } catch {
         if (!cancelled) setRows([]);   // the page works without it
       }
