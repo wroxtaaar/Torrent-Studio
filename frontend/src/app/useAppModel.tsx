@@ -127,10 +127,10 @@ export function useAppModel() {
       root.classList.remove('dark', 'dim');
       if (theme === 'dark') {
         root.classList.add('dark');
-        root.style.backgroundColor = '#020617';
+        root.style.backgroundColor = 'var(--color-slate-950)';
       } else {
         root.classList.add('dark');
-        root.style.backgroundColor = '#0f172a';
+        root.style.backgroundColor = 'var(--color-slate-900)';
       }
     } catch {}
   }, [theme]);

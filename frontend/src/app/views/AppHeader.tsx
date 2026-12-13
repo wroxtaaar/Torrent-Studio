@@ -1,5 +1,6 @@
 import { Cloud, Folder, Bell, Search, Moon, CheckCircle2 } from 'lucide-react';
 import type { PanelModel } from '../useAppModel.tsx';
+import { PalettePicker } from '../../components/PalettePicker.tsx';
 
 export function AppHeader({ vm }: { vm: PanelModel }) {
   const { activeTab, files, seedrConnected, setActiveTab, setIsNotificationsOpen, setSeedrConnectError, setSeedrOnboardingOpen, setSeedrPat, setTheme, theme, unreadNotifsCount } = vm;
@@ -77,6 +78,8 @@ export function AppHeader({ vm }: { vm: PanelModel }) {
                 </span>
               )}
             </button>
+
+            <PalettePicker />
 
             {/* Theme Toggle */}
             <button

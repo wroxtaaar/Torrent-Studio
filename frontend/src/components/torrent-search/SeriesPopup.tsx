@@ -94,7 +94,7 @@ export const SeriesPopup: React.FC<{
                 const on = chip.id === season?.id;
                 return (
                   <button key={chip.id} role="tab" aria-selected={on} type="button" onClick={() => { setSeasonId(chip.id); setBucket(''); setPackKey(''); }}
-                    className={'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ' + (on ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_14px_rgba(34,211,238,0.5)]' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800')}>
+                    className={'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ' + (on ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_14px_rgb(var(--glow)/0.5)]' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800')}>
                     {chip.label}
                   </button>
                 );

@@ -103,7 +103,7 @@ export const MovieCompactCard: React.FC<MovieCompactCardProps> = ({
         if (target instanceof Element && target.closest('a, button, input, select, textarea, [role="button"]')) return;
         onPosterClick();
       }}
-      className="cursor-pointer transition hover:border-slate-700 hover:bg-slate-900/95"
+      className="cursor-pointer"
     >
       <div data-movie-poster-slot="true" data-poster-waiting={!posterSrc ? "true" : "false"} className="relative aspect-[2/3] w-full overflow-hidden bg-slate-950">
         {posterSrc ? (
@@ -165,18 +165,19 @@ export const MovieCompactCard: React.FC<MovieCompactCardProps> = ({
             <Film className="h-8 w-8" />
           </div>
         )}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
         {showImdb ? (
           <a
             href={imdbBadgeHref(imdb)}
             target="_blank"
             rel="noreferrer"
             title={imdbBadgeTitle(imdb)}
-            className="absolute left-2 top-2 rounded-md border border-amber-300/60 bg-slate-950/95 px-2 py-1 text-[10px] font-bold text-amber-300 shadow"
+            className="absolute left-2 top-2 rounded-full border border-amber-300/40 bg-slate-950/70 px-2.5 py-1 text-[10px] font-bold text-amber-300 shadow-lg backdrop-blur-md"
           >
             ⭐ {imdb.imdbRating.toFixed(1)}/10
           </a>
         ) : showTmdb ? (
-          <span title="TMDB rating" className="absolute left-2 top-2 rounded-md border border-amber-300/40 bg-slate-950/95 px-2 py-1 text-[10px] font-bold text-amber-300 shadow">
+          <span title="TMDB rating" className="absolute left-2 top-2 rounded-full border border-amber-300/40 bg-slate-950/70 px-2.5 py-1 text-[10px] font-bold text-amber-300 shadow-lg backdrop-blur-md">
             ⭐ TMDB {tmdbRating!.toFixed(1)}
           </span>
         ) : null}
@@ -219,7 +220,7 @@ export const MovieCompactCard: React.FC<MovieCompactCardProps> = ({
                 target={provider.webUrl ? '_blank' : undefined}
                 rel={provider.webUrl ? 'noreferrer' : undefined}
                 title={provider.name}
-                className="rounded-full border border-cyan-900/70 bg-cyan-950/40 px-1.5 py-0.5 text-[10px] leading-4 text-cyan-200 hover:border-cyan-600"
+                className="rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[10px] leading-4 text-cyan-200 hover:border-cyan-400/60"
               >
                 {provider.name}
               </a>
@@ -309,7 +310,7 @@ export const MoviePrepareCard: React.FC<MoviePrepareCardProps> = ({
   return (
     <div
       className={[
-        'relative min-w-0 has-[[data-sizes-open]]:z-40 rounded-xl border border-slate-800 bg-slate-900 p-2 hover:bg-slate-800/80 transition sm:rounded-none sm:border-0 sm:bg-transparent sm:p-2 sm:px-4 sm:py-4 lg:flex lg:flex-col lg:self-start lg:h-fit lg:rounded-[14px] lg:border lg:border-slate-800 lg:bg-slate-900 lg:p-0 lg:hover:-translate-y-1 lg:hover:border-slate-700',
+        'relative min-w-0 has-[[data-sizes-open]]:z-40 rounded-2xl border border-slate-800/80 bg-slate-900 p-2 hover:bg-slate-800/80 transition sm:rounded-none sm:border-0 sm:bg-transparent sm:p-2 sm:px-4 sm:py-4 lg:flex lg:flex-col lg:self-start lg:h-fit lg:rounded-2xl lg:border lg:border-slate-800/80 lg:bg-slate-900 lg:p-0 lg:shadow-sm lg:hover:-translate-y-1 lg:hover:border-cyan-500/40 lg:hover:shadow-[0_14px_34px_-14px_rgb(var(--glow)/0.45)]',
         className || 'z-0',
       ].join(' ')}
     >
@@ -317,6 +318,7 @@ export const MoviePrepareCard: React.FC<MoviePrepareCardProps> = ({
         <div className="min-w-0 flex-1 lg:w-full">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-3 lg:flex-col lg:gap-0">
             <div data-movie-poster-slot="true" data-poster-waiting={!posterSrc ? "true" : "false"} className="relative w-full sm:w-24 shrink-0 aspect-[2/3] rounded-lg overflow-hidden border border-slate-800 bg-slate-950 shadow-md lg:w-full lg:rounded-none lg:border-0 lg:shadow-none">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-1/3 bg-gradient-to-t from-slate-950/80 to-transparent" />
               {posterSrc ? (
                 <>
                   <img
@@ -446,7 +448,7 @@ export const MoviePrepareCard: React.FC<MoviePrepareCardProps> = ({
                       {providers.slice(0, 5).map(provider => (
                         <a key={provider.key} href={provider.webUrl || undefined} target={provider.webUrl ? '_blank' : undefined}
                           rel={provider.webUrl ? 'noreferrer' : undefined} title={provider.name}
-                          className="rounded-full border border-cyan-900/70 bg-cyan-950/40 px-1.5 py-0.5 text-[10px] leading-4 text-cyan-200">
+                          className="rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[10px] leading-4 text-cyan-200">
                           {provider.name}
                         </a>
                       ))}

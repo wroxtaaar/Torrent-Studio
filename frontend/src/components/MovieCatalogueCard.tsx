@@ -41,7 +41,7 @@ export const MovieCatalogueCard: React.FC<MovieCatalogueCardProps> = ({ children
         if (fired.current) { fired.current = false; return; }   // the press was a report, not a tap
         onClick?.(event);
       }}
-      className={['min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 flex flex-col', className].filter(Boolean).join(' ')}
+      className={['poster-card fade-up min-w-0 overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900 flex flex-col shadow-sm', className].filter(Boolean).join(' ')}
     >
       {children}
     </article>
