@@ -2,10 +2,6 @@ import React, { StrictMode, Component, ReactNode, ErrorInfo } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-import { applyPalette, savedPalette } from './theme/palette.ts';
-
-// Set the saved colour theme before the first paint, so there is no flash of the default colours.
-applyPalette(savedPalette(), false);
 
 interface ErrorBoundaryProps {
   children: ReactNode;

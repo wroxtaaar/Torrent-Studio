@@ -12,34 +12,6 @@
   }
 }
 
-
-/* ───────── Colour palettes ─────────
-   Every screen is written with Tailwind's slate (surfaces/text) and cyan (accent) scales, so a palette is just a
-   new set of values for those variables. The choice is stored per viewer (see theme/palette.ts) and set on <html>. */
-:root { --glow: 34 211 238; }
-
-html[data-palette='cinema'] {
-  --glow: 239 68 68;
-  --color-slate-50: #f7f7f8;  --color-slate-100: #ececef; --color-slate-200: #d8d8de; --color-slate-300: #b9b9c3;
-  --color-slate-400: #8f8f9c; --color-slate-500: #686873; --color-slate-600: #3d3d46; --color-slate-700: #2a2a31;
-  --color-slate-800: #1c1c22; --color-slate-900: #111115; --color-slate-950: #060607;
-  --color-cyan-50: #fff1f1;  --color-cyan-100: #ffe0e0; --color-cyan-200: #ffc2c2; --color-cyan-300: #ff9d9d;
-  --color-cyan-400: #ff6b6b; --color-cyan-500: #ee3b3b; --color-cyan-600: #d12020; --color-cyan-700: #a81818;
-  --color-cyan-800: #7d1414; --color-cyan-900: #531212; --color-cyan-950: #2c0909;
-}
-
-html[data-palette='violet'] {
-  --glow: 167 139 250;
-  --color-slate-50: #f8f7fc;  --color-slate-100: #eeecf7; --color-slate-200: #dad7ec; --color-slate-300: #bcb8d6;
-  --color-slate-400: #918da9; --color-slate-500: #6a667f; --color-slate-600: #413e55; --color-slate-700: #2d2b3d;
-  --color-slate-800: #1e1c2b; --color-slate-900: #13121c; --color-slate-950: #08070d;
-  --color-cyan-50: #f5f3ff;  --color-cyan-100: #ede9fe; --color-cyan-200: #ddd6fe; --color-cyan-300: #c4b5fd;
-  --color-cyan-400: #a78bfa; --color-cyan-500: #8b5cf6; --color-cyan-600: #7c3aed; --color-cyan-700: #6d28d9;
-  --color-cyan-800: #5b21b6; --color-cyan-900: #3b1d7a; --color-cyan-950: #1e1042;
-}
-
-html { background: var(--color-slate-950); }
-
 /* Custom scrollbar for dark modern seedbox UI */
 ::-webkit-scrollbar {
   width: 6px;
@@ -47,16 +19,16 @@ html { background: var(--color-slate-950); }
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-slate-900);
+  background: rgba(15, 23, 42, 0.6);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-slate-700);
+  background: rgba(71, 85, 105, 0.6);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-slate-600);
+  background: rgba(100, 116, 139, 0.9);
 }
 
 /* Animation utilities */
@@ -77,6 +49,7 @@ html { background: var(--color-slate-950); }
 
 /* Phone-first layout helpers */
 html {
+  background: #020617;
   overscroll-behavior-y: none;
 }
 
@@ -116,46 +89,4 @@ textarea {
     min-height: 44px;
     min-width: 44px;
   }
-}
-
-
-/* ───────── Polish ───────── */
-html { scroll-behavior: smooth; }
-body { background: var(--color-slate-950); }
-
-/* Rows of chips that scroll sideways instead of wrapping onto many lines */
-.chip-scroll {
-  display: flex; gap: 0.5rem; overflow-x: auto; scroll-snap-type: x proximity;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px;
-}
-.chip-scroll::-webkit-scrollbar { display: none; }
-.chip-scroll > * { flex: 0 0 auto; scroll-snap-align: start; }
-
-/* Poster cards: soft lift on devices with a real pointer, gentle zoom on the artwork */
-.poster-card { transition: border-color .2s ease, box-shadow .25s ease, transform .25s ease; }
-.poster-card img { transition: transform .5s ease; }
-@media (hover: hover) and (pointer: fine) {
-  .poster-card:hover { transform: translateY(-3px); border-color: rgb(var(--glow) / 0.45); box-shadow: 0 14px 34px -14px rgb(var(--glow) / 0.45); }
-  .poster-card:hover img { transform: scale(1.04); }
-}
-.poster-card:active { transform: scale(0.985); }
-
-/* Loading placeholder shimmer */
-@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-.skeleton {
-  background: linear-gradient(90deg, var(--color-slate-900) 25%, var(--color-slate-800) 50%, var(--color-slate-900) 75%);
-  background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 0.75rem;
-}
-
-/* Views and panels fade in; the bottom sheet slides up */
-@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up .35s ease both; }
-@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
-.sheet-up { animation: sheet-up .22s ease-out both; }
-
-/* Accent text and glow that follow the palette */
-.accent-gradient { background: linear-gradient(135deg, var(--color-cyan-300), var(--color-cyan-500)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

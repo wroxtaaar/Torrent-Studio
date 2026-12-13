@@ -69,7 +69,6 @@ interface Group {
 }
 
 export const tileClass = 'inline-flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-bold leading-tight disabled:cursor-not-allowed disabled:opacity-60';
-const sheetRowClass = 'flex w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-3 text-left text-xs font-semibold text-slate-100 active:bg-slate-800';
 const rowClass = 'flex w-full min-w-0 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] font-semibold text-slate-200 hover:bg-slate-800';
 
 export const GLOW: Record<ResolutionBucket, { idle: string; active: string }> = {
@@ -82,7 +81,6 @@ export const GLOW: Record<ResolutionBucket, { idle: string; active: string }> = 
 /** The Download menu: one row of glowing resolution buttons; tapping one lists its torrents (sizes) underneath. */
 export function QualityPanel({ buckets, ariaLabel, close }: { buckets: Array<{ bucket: ResolutionBucket; label: string; items: MenuItem[] }>; ariaLabel: string; close: () => void }) {
   const [chosen, setChosen] = useState<ResolutionBucket | null>(null);
-  const isPhone = typeof window !== 'undefined' && window.innerWidth < 640;
   const shown = buckets.find(entry => entry.bucket === chosen);
   const pills = visibleBuckets(buckets);
   return (
@@ -104,30 +102,7 @@ export function QualityPanel({ buckets, ariaLabel, close }: { buckets: Array<{ b
           );
         })}
       </div>
-      {shown && isPhone ? createPortal(
-        // On a phone the list is a bottom sheet: easy to reach with a thumb and never clipped by the card.
-        <div className="fixed inset-0 z-[130] flex items-end bg-black/60 backdrop-blur-[2px]" onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) setChosen(null); }}>
-          <div data-action-menu="true" role="menu" aria-label={`${shown.label} options`} style={{ touchAction: 'pan-y' }}
-            className="sheet-up max-h-[68vh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-slate-700 bg-slate-950 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-2xl">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700" />
-            <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-sm font-extrabold text-slate-100">{shown.label} · {shown.items.length} option{shown.items.length === 1 ? '' : 's'}</span>
-              <button type="button" onClick={() => setChosen(null)} className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">Close</button>
-            </div>
-            <div className="space-y-1">
-              {shown.items.map(item => item.href ? (
-                <a key={item.key} role="menuitem" href={item.href} target="_blank" rel="noreferrer noopener" download={item.download} title={item.title}
-                  onClick={close} className={sheetRowClass}>{rowText(item)}</a>
-              ) : (
-                <button key={item.key} type="button" role="menuitem" title={item.title} disabled={item.disabled}
-                  onClick={() => { close(); item.onPick?.(); }} className={sheetRowClass + ' disabled:cursor-not-allowed disabled:opacity-50'}>{rowText(item)}</button>
-              ))}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      ) : null}
-      {shown && !isPhone ? (
+      {shown ? (
         <div role="menu" aria-label={`${shown.label} options`} style={{ touchAction: 'pan-y' }}
           className="absolute inset-x-0 top-full z-50 mt-1 max-h-48 space-y-0.5 overflow-y-auto overscroll-contain rounded-xl border border-slate-700 bg-slate-950 p-1 shadow-2xl">
           {shown.items.map(item => item.href ? (
