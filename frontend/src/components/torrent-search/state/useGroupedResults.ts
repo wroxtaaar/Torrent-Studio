@@ -53,7 +53,7 @@ export function useGroupedResults({ results, resolutionFilter, sizeSort, timeSor
       const normalize = (value: string) => normalizeGroupTitle(String(value || '').replace(/\s*\(?((?:19|20)\d{2})\)?\s*$/, ''));
       const mcuTitles = new Set([
         'ant man', 'ant man and the wasp', 'ant man and the wasp quantumania',
-        'avengers', 'the avengers', 'avengers age of ultron', 'avengers endgame', 'avengers infinity war',
+        'avengers', 'the avengers', 'avengers age of ultron', 'avengers doomsday', 'avengers endgame', 'avengers infinity war',
         'black panther', 'black panther wakanda forever', 'black widow', 'captain america brave new world',
         'captain america civil war', 'captain america the first avenger', 'captain america the winter soldier',
         'captain marvel', 'doctor strange', 'doctor strange in the multiverse of madness',
