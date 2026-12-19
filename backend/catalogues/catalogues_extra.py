@@ -91,6 +91,7 @@ MARVEL_CATALOGUE_PATH = Path(os.getenv("MARVEL_CATALOGUE_PATH", data_file("marve
 # feature films so the persistent torrent catalogue stays focused on live-action movies.
 MARVEL_MOVIE_SEARCHES: tuple[tuple[str, int], ...] = (
     # MCU theatrical films, newest first.
+    ("Avengers: Doomsday", 2026),
     ("Spider-Man: Brand New Day", 2026),
     # Marvel Television special presentation starring Jon Bernthal as the Punisher.
     ("The Punisher: One Last Kill", 2026),
