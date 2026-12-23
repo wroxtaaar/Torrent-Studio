@@ -1,0 +1,82 @@
+name: Add a title
+
+# Adds one movie/series to a cached section on the VPS, fills its details, looks for torrents, publishes and restarts the app.
+# Run it from the Actions tab (or the GitHub mobile app): pick the section and list, paste the TMDB id (the number in the themoviedb.org link).
+on:
+  workflow_dispatch:
+    inputs:
+      section:
+        description: Section
+        type: choice
+        required: true
+        options: [marvel, dc, hollywood, bollywood, favourites, highest-rated, korean, pakistani, anime]
+      subsection:
+        description: "List inside it (marvel: movies | series, dc: live-action | animated | series, favourites: movies | series | anime, hollywood: popular | trending | tv-popular ...)"
+        type: string
+        required: true
+      tmdb_id:
+        description: TMDB id (the number in the themoviedb.org link)
+        type: string
+        required: true
+      scan_torrents:
+        description: Also look for torrents (movies only)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: torrent-studio-refresh
+  cancel-in-progress: false
+
+jobs:
+  add:
+    name: Add on the VPS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the inputs
+        env:
+          SUB: ${{ inputs.subsection }}
+          TID: ${{ inputs.tmdb_id }}
+        run: |
+          set -eu
+          printf '%s' "$TID" | grep -Eq '^[0-9]{1,9}$' || { echo "tmdb_id must be a number"; exit 1; }
+          printf '%s' "$SUB" | grep -Eq '^[a-z0-9-]{1,30}$' || { echo "subsection must be lowercase letters, digits and dashes"; exit 1; }
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh; chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
+          port="${VPS_SSH_PORT:-22}"
+          if [ -n "${VPS_SSH_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$port" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 600 ~/.ssh/known_hosts
+      - name: Run it on the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+          SECTION: ${{ inputs.section }}
+          SUB: ${{ inputs.subsection }}
+          TID: ${{ inputs.tmdb_id }}
+          SCAN: ${{ inputs.scan_torrents && 'scan' || '--no-scan' }}
+        run: |
+          set -eu
+          port="${VPS_SSH_PORT:-22}"
+          ssh -i ~/.ssh/id_ed25519 -p "$port" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" "bash -se" <<REMOTE
+          set -euo pipefail
+          cd "\$HOME/Torrent-Studio"
+          git fetch -q origin main && git merge -q --ff-only FETCH_HEAD
+          mkdir -p "\$HOME/torrent-studio-refresh/logs"
+          bash scripts/vps/add_title.sh "$SECTION" "$SUB" "$TID" "$SCAN" 2>&1 | tee -a "\$HOME/torrent-studio-refresh/logs/add-title.log"
+          REMOTE
