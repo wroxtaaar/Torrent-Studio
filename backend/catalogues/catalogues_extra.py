@@ -860,6 +860,7 @@ _EXTRA_CATALOGUES: dict[str, dict[str, Any]] = {
         "file": "dc_animated_catalogue.json", "version": 3, "refresh_days": 36500,
         "minimum_movies": 5, "mode": "fixed",
         "titles": [
+            ("Batman: Knightfall - Part 2: Knightquest", 2026),
             ("Batman: Knightfall - Part 1: Knightfall", 2026),
             ("Aztec Batman: Clash of Empires", 2025),
             ("Watchmen Chapter II", 2024),
