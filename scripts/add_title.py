@@ -63,17 +63,33 @@ def main() -> int:
     print(f"TMDB: {title} ({date}) id {args.tmdb_id}")
     if not title:
         raise SystemExit("TMDB returned no title for that id")
-    if any(str(r.get("tmdbId") or r.get("id")) == str(args.tmdb_id) for r in node["results"]):
-        print("already there")
+    existing = next((r for r in node["results"] if str(r.get("tmdbId") or r.get("id")) == str(args.tmdb_id)), None)
+    if existing is not None:
+        fixed = False
+        if info.get("poster_path") and (not existing.get("posterUrl") or str(existing["posterUrl"]).endswith("/api/poster")):
+            existing["posterUrl"] = f"https://image.tmdb.org/t/p/w500{info['poster_path']}"
+            fixed = True
+        if info.get("backdrop_path") and not existing.get("backdropUrl"):
+            existing["backdropUrl"] = f"https://image.tmdb.org/t/p/w780{info['backdrop_path']}"
+            fixed = True
+        if fixed:
+            tmp = path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            os.replace(tmp, path)
+            print("already there; poster filled in")
+        else:
+            print("already there")
         return 0
     sample = node["results"][0] if node["results"] else {}
     row = {
         "id": args.tmdb_id, "tmdbId": args.tmdb_id, "title": title, "year": int(date[:4]) if date[:4].isdigit() else None,
         "releaseDate": date, "mediaType": "tv" if tv else "movie", "source": "VPS catalogue cache",
-        "posterUrl": "https://image.tmdb.org/t/p/w500/api/poster",
+        "posterUrl": f"https://image.tmdb.org/t/p/w500{info['poster_path']}" if info.get("poster_path") else "https://image.tmdb.org/t/p/w500/api/poster",
         "tmdbUrl": f"https://www.themoviedb.org/{'tv' if tv else 'movie'}/{args.tmdb_id}",
         "overview": info.get("overview") or "",
     }
+    if info.get("backdrop_path"):
+        row["backdropUrl"] = f"https://image.tmdb.org/t/p/w780{info['backdrop_path']}"
     for key in ("catalogueKey",):              # same list key as its neighbours
         if key in sample:
             row[key] = sample[key]
