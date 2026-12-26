@@ -5,7 +5,7 @@
 
 Needs TMDB_API_KEY or TMDB_READ_ACCESS_TOKEN in the environment (scripts/vps/add_title.sh loads them).
 """
-import argparse, json, os, sys, urllib.parse, urllib.request
+import argparse, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from math import ceil
 from pathlib import Path
 
@@ -18,11 +18,22 @@ def tmdb(path: str):
     if not key and not token:
         raise SystemExit("set TMDB_API_KEY or TMDB_READ_ACCESS_TOKEN")
     url = f"https://api.themoviedb.org/3{path}" + (f"?{urllib.parse.urlencode({'api_key': key})}" if key else "")
-    request = urllib.request.Request(url)
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; TorrentStudio/1.0)", "Accept": "application/json"})
     if not key:
         request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    last: Exception | None = None
+    for attempt in range(4):                      # TMDB sometimes resets a connection; a retry usually works
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 404):
+                raise SystemExit(f"TMDB answered {exc.code} for {path}")
+            last = exc
+        except (urllib.error.URLError, OSError) as exc:
+            last = exc
+        time.sleep(2 * (attempt + 1))
+    raise ConnectionError(str(last))
 
 
 def main() -> int:
@@ -30,6 +41,8 @@ def main() -> int:
     ap.add_argument("--section", required=True)
     ap.add_argument("--subsection", required=True)
     ap.add_argument("--tmdb-id", type=int, required=True)
+    ap.add_argument("--title", default="", help="used only if TMDB cannot be reached")
+    ap.add_argument("--release-date", default="", help="YYYY-MM-DD, used only if TMDB cannot be reached")
     ap.add_argument("--seed-dir", type=Path, default=Path(os.getenv("REFRESH_SEED_DIR") or ROOT / "backend" / "cache-seed"))
     args = ap.parse_args()
     path = args.seed_dir / f"{args.section}.json"
@@ -38,7 +51,13 @@ def main() -> int:
     if not node:
         raise SystemExit(f"{args.section} has no subsection {args.subsection!r}; choose from {sorted(doc.get('subsections') or {})}")
     tv = node.get("mediaType") == "tv"
-    info = tmdb(f"/{'tv' if tv else 'movie'}/{args.tmdb_id}")
+    try:
+        info = tmdb(f"/{'tv' if tv else 'movie'}/{args.tmdb_id}")
+    except ConnectionError as exc:
+        if not args.title:
+            raise SystemExit(f"TMDB unreachable ({exc}); pass --title and --release-date to add it anyway")
+        print(f"TMDB unreachable ({exc}); using the title and date given")
+        info = {"name" if tv else "title": args.title, "first_air_date" if tv else "release_date": args.release_date}
     title = info.get("name") if tv else info.get("title")
     date = (info.get("first_air_date") if tv else info.get("release_date")) or ""
     print(f"TMDB: {title} ({date}) id {args.tmdb_id}")

@@ -2,10 +2,11 @@
 # One run for the new releases listed below: adds each (skipped if already there), fills poster/ratings (IMDb retried),
 # looks for torrents and a Hindi release for each film, then publishes once and restarts the app.
 #   bash scripts/vps/add_new_releases.sh
-# To add more later, add a line:  section subsection tmdb-id
+# To add more later, add a line:  section|subsection|tmdb-id|title|release date
+# (the title and date are used only if TMDB cannot be reached from the VPS)
 TITLES=(
-  "marvel movies 1003596"      # Avengers: Doomsday
-  "dc animated 1389765"        # Batman: Knightfall - Part 2: Knightquest
+  "marvel|movies|1003596|Avengers: Doomsday|2026-12-18"
+  "dc|animated|1389765|Batman: Knightfall - Part 2: Knightquest|2026-12-15"
 )
 set -euo pipefail
 HOME_DIR="${TS_HOME:-$HOME/torrent-studio-refresh}"
@@ -17,15 +18,15 @@ PY="$HOME_DIR/venv/bin/python"
 cd repo
 sections=""
 for entry in "${TITLES[@]}"; do
-  read -r section sub tid <<<"${entry%%#*}"
-  $PY scripts/add_title.py --section "$section" --subsection "$sub" --tmdb-id "$tid"
+  IFS='|' read -r section sub tid name date <<<"$entry"
+  $PY scripts/add_title.py --section "$section" --subsection "$sub" --tmdb-id "$tid" --title "$name" --release-date "$date"
   case " $sections " in *" $section "*) ;; *) sections="$sections $section";; esac
 done
 for section in $sections; do
   $PY scripts/enrich_top_section_metadata.py --section "$section" --mode missing || echo "metadata fill failed for $section; continuing"
 done
 for entry in "${TITLES[@]}"; do
-  read -r section sub tid <<<"${entry%%#*}"
+  IFS='|' read -r section sub tid name date <<<"$entry"
   title="$($PY - "$section" "$sub" "$tid" <<'PY'
 import json, os, sys
 section, sub, tid = sys.argv[1:4]
