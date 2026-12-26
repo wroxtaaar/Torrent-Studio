@@ -25,6 +25,8 @@ done
 for section in $sections; do
   $PY scripts/enrich_top_section_metadata.py --section "$section" --mode missing || echo "metadata fill failed for $section; continuing"
 done
+# IMDb's own daily ratings file fills any score OMDb hasn't picked up yet
+$PY scripts/fill_imdb_from_dataset.py --sections "$(echo $sections | tr ' ' ',')" || echo "IMDb file step failed; continuing"
 for entry in "${TITLES[@]}"; do
   IFS='|' read -r section sub tid name date <<<"$entry"
   title="$($PY - "$section" "$sub" "$tid" <<'PY'
