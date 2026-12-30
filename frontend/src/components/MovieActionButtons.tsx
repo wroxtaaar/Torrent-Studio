@@ -5,7 +5,6 @@ import { api } from '../api/client.ts';
 import type { NuvioStreamOption, TorrentSearchResult } from '../api/types.ts';
 import { formatBytes } from '../utils/formatters.ts';
 import { torrentQualityDetails, torrentResultKey } from './torrent-search/grouping.ts';
-import { WebtorPlayerModal } from './WebtorPlayerModal.tsx';
 import { openWebtorDownload } from './torrent-search/webtor.ts';
 import { HdPlayerModal } from './HdPlayerModal.tsx';
 import { BUCKET_LABELS, BUCKET_ORDER, formatLabelOf, mergeByOrder, nuvioBucket, nuvioOrderValue, orderHdOptions, orderTorrents, releaseLanguage, resolutionBucket, torrentOrderValue, visibleBuckets, type ResolutionBucket } from './torrent-search/actionOrdering.ts';
@@ -176,13 +175,12 @@ export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, y
   const [hd, setHd] = useState<NuvioStreamOption[]>([]);
   const [menu, setMenu] = useState<{ id: string; rect: DOMRect; inline: boolean } | null>(null);
   const [hdPlayKey, setHdPlayKey] = useState('');
-  const [webtorKey, setWebtorKey] = useState('');
   const [hdLoading, setHdLoading] = useState(false);
   const [largeLoading, setLargeLoading] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLarge([]); setHd([]); setHint(''); setMenu(null); setHdPlayKey(''); setWebtorKey('');
+    setLarge([]); setHd([]); setHint(''); setMenu(null); setHdPlayKey('');
     setLargeLoading(true);
     void api.getTorrentOptions({ tmdbId, title, year }, controller.signal, 'all', 'movie', true)
       .then(rows => { if (!controller.signal.aborted) setLarge(orderTorrents([...rows])); })
@@ -230,7 +228,6 @@ export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, y
     };
   }, [menu]);
 
-  const webtorRow = webtorKey ? large.find(row => torrentResultKey(row) === webtorKey) : undefined;
   const playingHd = hd.find(option => option.key === hdPlayKey);
   const hdTone = 'border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25';
   const groups: Group[] = [];
@@ -261,7 +258,7 @@ export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, y
     nuvioRows.map(entry => ({ key: 'hd:' + entry.option.key, label: entry.label, title: entry.option.filename, order: entry.order, bucket: entry.bucket, lang: releaseLanguage(entry.option.filename), name: entry.option.filename, onPick: () => setHdPlayKey(entry.option.key) })),
     seedrItems,
     webtorRows.map(({ row, chip }) => ({ key: chip.key, label: webtorLabel(chip), title: chip.title, order: chip.order, bucket: chip.bucket, lang: chip.lang, name: chip.name,
-      onPick: () => setWebtorKey(String(row.magnetUrl || '') ? torrentResultKey(row) : '') })),
+      onPick: () => { openWebtorDownload(String(row.magnetUrl || '')); } })),
   );
   const downloadItems = mergeByOrder<MenuItem>(
     nuvioRows.map(entry => ({ key: 'hd:' + entry.option.key, label: entry.label, title: entry.option.filename, order: entry.order, bucket: entry.bucket, lang: releaseLanguage(entry.option.filename), name: entry.option.filename, href: entry.option.url, download: entry.option.filename || undefined })),
@@ -363,7 +360,6 @@ export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, y
       {open && menu && !open.buckets && typeof document !== 'undefined' && createPortal(menuView(open, menu.rect, () => setMenu(null)), document.body)}
       {prepare?.isPreparing && <div className="text-[10px] text-slate-400" role="status">Preparing…</div>}
       {hint ? <div className="text-[10px] leading-snug text-slate-400" role="status">{hint}</div> : null}
-      {webtorRow && <WebtorPlayerModal title={title} magnetUrl={String(webtorRow.magnetUrl || '')} label={torrentChip(webtorRow).label} onClose={() => setWebtorKey('')} />}
       {playingHd && <HdPlayerModal title={title} option={playingHd} onClose={() => setHdPlayKey('')} />}
       {checking && !nothing && <div className="text-[10px] text-slate-500" role="status">Checking more downloads…</div>}
       {nothing && <div className="text-xs text-slate-400" role="status">{checking ? 'Checking available downloads…' : 'Nothing available yet'}</div>}

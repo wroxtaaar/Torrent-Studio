@@ -2,16 +2,13 @@ import React, { useState, useSyncExternalStore } from 'react';
 import { api } from '../../api/client.ts';
 import type { TvCatalogueItem } from '../../api/client.ts';
 import { MoviePrepareCard, imdbTitleLink, type MovieCardImdb } from '../MovieCards.tsx';
-import { torrentQualityDetails } from './grouping.ts';
 import { toCardProviders } from './ottProviders.ts';
 import { lowQualityPosterUrl } from './posterUrls.ts';
 import { TvShowCard, tvCardModel, tvPosterErrorHandler } from './TvShowCard.tsx';
-import { createTvTorrentStore, packScopeLabel, tvShowKey } from './tvTorrentStore.ts';
-import { WebtorPlayerModal } from '../WebtorPlayerModal.tsx';
+import { createTvTorrentStore, tvShowKey } from './tvTorrentStore.ts';
 import { openWebtorDownload } from './webtor.ts';
 import { TvSeasonActions } from './TvSeasonActions.tsx';
 import { SeriesPopup } from './SeriesPopup.tsx';
-import type { TorrentSearchResult } from '../../api/types.ts';
 
 // One store for the whole app: one open series card at a time, lookups cached for the session.
 // The lookup runs only from a card tap (see tvTorrentStore.open), never on page load or paging.
@@ -34,9 +31,6 @@ export const TvShowTile: React.FC<{
   torrents?: boolean;
 }> = ({ show, imdb, onPlay, torrents = true }) => {
   const openKey = useSyncExternalStore(tvTorrents.subscribe, tvTorrents.getOpenKey, tvTorrents.getOpenKey);
-  const [webtorRow, setWebtorRow] = useState<TorrentSearchResult | null>(null);
-  const [webtorPath, setWebtorPath] = useState('');
-  const [webtorLabel, setWebtorLabel] = useState('');
   const [browseOpen, setBrowseOpen] = useState(false);
   const open = () => (torrents ? tvTorrents.open(show, onPlay) : onPlay());
   if (openKey !== tvShowKey(show)) return <TvShowCard show={show} imdb={imdb} onOpen={open} />;
@@ -70,11 +64,7 @@ export const TvShowTile: React.FC<{
     {browseOpen && (
       <SeriesPopup title={show.title} year={displayYear} posterSrc={show.posterUrl ? lowQualityPosterUrl(show.posterUrl) : ''} releases={releases}
         onClose={() => setBrowseOpen(false)}
-        onPlayEpisode={(pack, path, label) => { setWebtorPath(path); setWebtorLabel(label); setWebtorRow(pack); }} />
-    )}
-    {webtorRow?.magnetUrl && (
-      <WebtorPlayerModal title={show.title} magnetUrl={String(webtorRow.magnetUrl)} path={webtorPath || undefined}
-        label={webtorLabel || `${packScopeLabel(webtorRow)} · ${torrentQualityDetails(webtorRow).label || ''}`.trim()} onClose={() => setWebtorRow(null)} />
+        onPlayEpisode={pack => { if (pack.magnetUrl) openWebtorDownload(String(pack.magnetUrl)); }} />
     )}
     </>
   );
