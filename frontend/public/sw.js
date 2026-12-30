@@ -1,6 +1,6 @@
 /* Torrent Studio service worker. Caches only the app shell and static assets.
    /api/* is never touched, so ratings, torrents and search results are always live. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = 'ts-shell-' + VERSION;
 const ASSETS = 'ts-assets-' + VERSION;
 const IMAGES = 'ts-images-' + VERSION;
