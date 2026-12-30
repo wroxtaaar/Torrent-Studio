@@ -9,7 +9,8 @@ const PRECACHE = ['/offline.html', '/icon-192.png', '/icon-512.png', '/manifest.
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll(PRECACHE)));
-  // No skipWaiting here: the page asks for it when the user taps "Refresh".
+  // Take over silently; open pages are never reloaded.
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {

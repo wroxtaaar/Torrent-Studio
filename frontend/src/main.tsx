@@ -1,7 +1,6 @@
 import React, { StrictMode, Component, ReactNode, ErrorInfo } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { PwaPrompts } from './components/PwaPrompts.tsx';
 import { initPwa, registerServiceWorker } from './pwa.ts';
 import './index.css';
 
@@ -109,7 +108,6 @@ if (rootElement) {
     <StrictMode>
       <ErrorBoundary>
         <App />
-        <PwaPrompts />
       </ErrorBoundary>
     </StrictMode>
   );

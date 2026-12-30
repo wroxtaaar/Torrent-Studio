@@ -1,4 +1,5 @@
 import { Cloud, Folder, Bell, Search, Moon, CheckCircle2 } from 'lucide-react';
+import { InstallButton } from '../../components/PwaPrompts.tsx';
 import type { PanelModel } from '../useAppModel.tsx';
 
 export function AppHeader({ vm }: { vm: PanelModel }) {
@@ -63,6 +64,8 @@ export function AppHeader({ vm }: { vm: PanelModel }) {
               {seedrConnected ? <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Cloud className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               <span>{seedrConnected ? 'Seedr is Connected' : 'Connect to Seedr'}</span>
             </button>
+
+            <InstallButton />
 
             {/* Notification Bell */}
             <button
