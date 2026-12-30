@@ -105,7 +105,12 @@ def prune_file(seed: Path, section: str, write: bool) -> tuple[int, int]:
     data = json.loads(path.read_text(encoding="utf-8"))
     dates = _dates_for_section(seed, section)
     removed = emptied = 0
+    dirty = False
     for key, entry in list(data.get("titles", {}).items()):
+        if not entry.get("releases"):
+            del data["titles"][key]       # left over from an earlier cleanup
+            dirty = True
+            continue
         if not key.startswith("movie:"):
             continue
         rels = entry.get("releases") or []
@@ -115,9 +120,9 @@ def prune_file(seed: Path, section: str, write: bool) -> tuple[int, int]:
             if keep:
                 entry["releases"] = keep
             else:
-                entry["releases"] = []
+                del data["titles"][key]   # a title with no releases is simply "missing" and may be searched again
                 emptied += 1
-    if removed and write:
+    if (removed or dirty) and write:
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         os.replace(tmp, path)
