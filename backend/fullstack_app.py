@@ -83,6 +83,11 @@ async def frontend_spa_fallback(path: str):
 
     file_path = _frontend_file(path)
     if file_path is not None:
+        if path == "sw.js":
+            # The browser must always re-check the worker, or a deploy never reaches installed apps.
+            return FileResponse(file_path, media_type="application/javascript", headers=HTML_NO_CACHE_HEADERS)
+        if path == "manifest.webmanifest":
+            return FileResponse(file_path, media_type="application/manifest+json")
         return FileResponse(file_path)
 
     if not INDEX_FILE.is_file():
