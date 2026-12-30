@@ -6,7 +6,7 @@ import { imdbRatingKey } from '../grouping.ts';
 import type { PanelModel } from '../useTorrentSearchPanel.tsx';
 
 export function NexStreamSection({ vm }: { vm: PanelModel }) {
-  const { imdbRatingsByKey, loadNexStreamEpisodes, nexStreamEpisodePicker, nexStreamEpisodes, nexStreamEpisodesError, nexStreamEpisodesLoading, nexStreamEpisodesStatus, nexStreamError, nexStreamLoading, nexStreamPlayer, nexStreamResolvingId, nexStreamResults, nexStreamSearchMode, nexStreamSeasons, nexStreamSelectedSeason, playWithNexStream, setNexStreamEpisodePicker, setNexStreamPlayer, switchNexStreamProvider, switchToYenimePlayer } = vm;
+  const { imdbRatingsByKey, loadNexStreamEpisodes, nexStreamEpisodePicker, nexStreamEpisodes, nexStreamEpisodesError, nexStreamEpisodesLoading, nexStreamEpisodesStatus, nexStreamError, nexStreamLoading, nexStreamPlayer, nexStreamResolvingId, nexStreamResults, nexStreamSearchMode, query, nexStreamSeasons, nexStreamSelectedSeason, playWithNexStream, setNexStreamEpisodePicker, setNexStreamPlayer, switchNexStreamProvider, switchToYenimePlayer } = vm;
   const [playerLoading, setPlayerLoading] = useState(false);
   const [episodeProvider, setEpisodeProvider] = useState<'vidrift' | 'nexstream'>('vidrift');
   const switchingProvider = String(nexStreamResolvingId || '').startsWith('switch:');
@@ -15,7 +15,7 @@ export function NexStreamSection({ vm }: { vm: PanelModel }) {
   }, [nexStreamPlayer?.url]);
   return (
     <>
-      {(nexStreamPlayer || nexStreamEpisodePicker || nexStreamSearchMode === 'tv') && (
+      {(nexStreamPlayer || nexStreamEpisodePicker || (nexStreamSearchMode === 'tv' && (nexStreamLoading || nexStreamResults.length > 0 || Boolean(nexStreamError) || Boolean(String(query || '').trim())))) && (
         <section className="space-y-3 rounded-2xl border border-violet-500/30 bg-slate-900/70 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
