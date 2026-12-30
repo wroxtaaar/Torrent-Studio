@@ -40,6 +40,7 @@ PY
   $PY scripts/scan_missing_torrents.py --sections "$section" --source all --only "$title" --ignore-rest || echo "torrent scan failed for $title; continuing"
   $PY scripts/scan_missing_torrents.py --sections "$section" --add-hindi --source all --only "$title" --ignore-rest || echo "hindi scan failed for $title; continuing"
 done
+$PY scripts/cam_filter.py --sections "$(echo $sections | tr ' ' ',')" || echo "cam cleanup failed; continuing"
 bash scripts/vps/refresh_and_publish.sh publish-only
 docker restart torrent-studio
 echo "done"

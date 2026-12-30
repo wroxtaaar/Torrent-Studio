@@ -41,6 +41,7 @@ def _loose_match(release_title: str, expected: list[str]) -> bool:
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import torrent_misses  # noqa: E402
+import cam_filter  # noqa: E402
 
 mig.title_phrase_match = _loose_match  # used by select_releases() inside the migration module
 API = os.getenv("HOME_API_BASE", "http://127.0.0.1:3000").rstrip("/")
@@ -118,7 +119,9 @@ def pick(cands: list[dict], title: str, year: object, limits: dict) -> list[dict
     for r in cands:  # the same release shows up in several query variants
         if r["infoHash"] and year_ok(r["title"], title, year):
             unique.setdefault(r["infoHash"], r)
-    return mig.select_releases(list(unique.values()), title, limits)
+    chosen = mig.select_releases(list(unique.values()), title, limits)
+    # theatre recordings: none for older films, at most 2 for brand-new ones that have no proper release yet
+    return cam_filter.prune_releases(chosen, title, cam_filter.date_for(title, year), year)
 
 
 DANGEROUS_EXT = {".exe", ".scr", ".msi", ".bat", ".cmd", ".com", ".vbs", ".jar", ".apk", ".lnk", ".dll", ".dmg", ".pif"}
@@ -232,6 +235,7 @@ def titles_to_scan(section: str, pages: int) -> tuple[dict, Path, list[tuple[str
             continue
         native = section == "bollywood" or sub == "bollywood"   # already Hindi: no extra Hindi search
         rows = node.get("results") or []
+        cam_filter.register_dates(rows)
         if pages:
             rows = rows[: pages * int(node.get("pageSize") or 18)]
         for row in rows:

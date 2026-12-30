@@ -55,6 +55,8 @@ if [ -z "${SKIP_SCANS:-}" ]; then
 timeout 3h "$PY" "$D/../scan_missing_torrents.py" --sections hollywood,bollywood,anime --source prowlarr || echo "movie prowlarr scan failed; continuing"
 timeout 2h "$PY" "$D/../build_tv_torrent_cache.py" --seed-dir "$HOME_DIR/seed" --section bollywood --source prowlarr || echo "series prowlarr scan failed; continuing"
 fi
+# theatre recordings (CAM/HDTS...) are removed again after every scan (older films: all; new films: only when nothing better exists)
+"$PY" "$D/../cam_filter.py" --sections hollywood,bollywood,anime || echo "cam cleanup failed; continuing"
 bash "$D/refresh_and_publish.sh" publish-only
 echo "$(date -Is) published; restarting $CONTAINER"
 docker restart "$CONTAINER" >/dev/null
