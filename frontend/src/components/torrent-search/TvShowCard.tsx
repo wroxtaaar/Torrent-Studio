@@ -35,6 +35,13 @@ export function tvCardModel(show: TvShowCardShow, imdb?: MovieCardImdb) {
   return { rating, displayYear, providers };
 }
 
+/** Series TMDB has no artwork for: ask the same-origin title/year poster resolver instead of leaving the card blank. */
+function titlePosterUrl(title: string, displayYear?: number | string | null): string {
+  const params = new URLSearchParams({ title, size: 'w185' });
+  if (displayYear) params.set('year', String(displayYear));
+  return '/api/poster?' + params.toString();
+}
+
 /** Poster error chain shared by the compact and the opened card. */
 export function tvPosterErrorHandler(title: string, displayYear?: number | string | null) {
   return (event: React.SyntheticEvent<HTMLImageElement>) => {
@@ -77,7 +84,7 @@ export const TvShowCard: React.FC<{
         : undefined}
       preferImdb={preferImdb}
       overview={show.overview || ''}
-      posterSrc={show.posterUrl ? lowQualityPosterUrl(show.posterUrl) : ''}
+      posterSrc={show.posterUrl ? lowQualityPosterUrl(show.posterUrl) : titlePosterUrl(show.title, displayYear)}
       posterAlt={show.title}
       onPosterClick={onOpen}
       onPosterLoad={() => {}}
