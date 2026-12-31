@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Copy, Database, Download, Film, Loader2, Play, Users, X } from 'lucide-react';
+import { Check, Copy, Database, Download, Film, Loader2, Play, X } from 'lucide-react';
 import type { ImdbRatingResult } from '../api/client.ts';
 import { MovieCatalogueCard } from './MovieCatalogueCard.tsx';
 import { reportFromCard } from './PlaybackReportPrompt.tsx';
@@ -387,27 +387,6 @@ export const MoviePrepareCard: React.FC<MoviePrepareCardProps> = ({
                 >
                   ⭐ {imdb.imdbRating.toFixed(1)}/10
                 </a>
-              )}
-              {Number(seeders) > 0 && (
-                <div className={'absolute left-2 inline-flex items-center gap-1 rounded-md bg-black/80 px-2 py-1 text-[10px] font-bold text-emerald-400 ' + (showImdb ? 'top-10' : 'top-2')}>
-                  <Users className="w-3 h-3" />
-                  {seeders}
-                </div>
-              )}
-
-              {indexer && (
-                <div
-                  className="absolute right-2 top-2 max-w-[70%] truncate rounded-md bg-black/75 px-2 py-1 text-[10px] font-medium text-slate-300"
-                  title={indexer}
-                >
-                  {indexer}
-                </div>
-              )}
-
-              {quality && (
-                <div className="absolute left-2 bottom-2 rounded-md border border-cyan-400/30 bg-slate-950/85 px-2 py-1 text-[10px] font-bold text-cyan-300">
-                  {quality}
-                </div>
               )}
             </div>
 
