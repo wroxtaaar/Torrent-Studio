@@ -87,16 +87,16 @@ export function QualityPanel({ buckets, ariaLabel, close }: { buckets: Array<{ b
     // while it is open (see MoviePrepareCard) so the list sits above the next card.
     <div data-action-menu="true" role="group" aria-label={ariaLabel} data-sizes-open={shown ? 'true' : undefined}
       className="@container relative w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950/80 p-2">
-      <div className="flex gap-1.5" role="group" aria-label="Choose a resolution">
+      <div className="flex gap-1.5 @max-[17rem]:gap-1" role="group" aria-label="Choose a resolution">
         {pills.map(entry => {
           const empty = entry.items.length === 0;
           const active = chosen === entry.bucket;
           return (
             <button key={entry.bucket} type="button" disabled={empty} aria-pressed={active} onClick={() => setChosen(active ? null : entry.bucket)}
               title={empty ? `Nothing at ${entry.label}` : `${entry.items.length} ${entry.label} option${entry.items.length === 1 ? '' : 's'}`}
-              className={'inline-flex min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-extrabold leading-tight transition disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none ' + (active ? GLOW[entry.bucket].active : 'bg-slate-900/70 hover:bg-slate-800 ' + GLOW[entry.bucket].idle)}>
+              className={'inline-flex min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] @max-[17rem]:gap-0.5 @max-[17rem]:px-1 @max-[17rem]:text-[10px] font-extrabold leading-tight transition disabled:cursor-not-allowed disabled:opacity-30 disabled:shadow-none ' + (active ? GLOW[entry.bucket].active : 'bg-slate-900/70 hover:bg-slate-800 ' + GLOW[entry.bucket].idle)}>
               <span>{entry.label}</span>
-              <ChevronDown aria-hidden="true" className={'hidden h-3 w-3 shrink-0 opacity-80 transition-transform @min-[17rem]:block ' + (active ? 'rotate-180' : '')} />
+              <ChevronDown aria-hidden="true" className={'h-3 w-3 shrink-0 opacity-80 transition-transform @max-[17rem]:h-2.5 @max-[17rem]:w-2.5 ' + (active ? 'rotate-180' : '')} />
             </button>
           );
         })}
