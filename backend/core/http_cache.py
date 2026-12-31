@@ -113,8 +113,7 @@ def _page_catalogue_payload(
 _PREBUILT_PAGE_SIZE = 18
 _PREBUILT_PAGE_MEMO: dict[str, bytes] = {}
 _DATE_SORTED_EXTRA_CATALOGUES = {
-    "dc-live-action",
-    "dc-live-action-hindi",
+    "dc",
     "dc-animated",
     "classics",
 }

@@ -29,9 +29,7 @@ from metadata import tmdb
 
 CATALOGUES = (
     ("marvel", catalogues_extra.MARVEL_CATALOGUE_PATH),
-    ("marvel-hindi", catalogues_extra._EXTRA_CATALOGUE_PATHS["marvel-hindi"]),
-    ("dc-live-action", catalogues_extra._EXTRA_CATALOGUE_PATHS["dc-live-action"]),
-    ("dc-live-action-hindi", catalogues_extra._EXTRA_CATALOGUE_PATHS["dc-live-action-hindi"]),
+    ("dc", catalogues_extra._EXTRA_CATALOGUE_PATHS["dc"]),
     ("dc-animated", catalogues_extra._EXTRA_CATALOGUE_PATHS["dc-animated"]),
     ("classics", catalogues_extra._EXTRA_CATALOGUE_PATHS["classics"]),
 )

@@ -19,9 +19,7 @@ REGION = "IN"
 
 CATALOGUES = [
     "marvel_catalogue.json",
-    "marvel_hindi_catalogue.json",
     "dc_live_action_catalogue.json",
-    "dc_live_action_hindi_catalogue.json",
     "dc_animated_catalogue.json",
     "classics_catalogue.json",
 ]

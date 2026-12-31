@@ -6,9 +6,7 @@ export function isPresetSearchLabel(value: string): boolean {
   return new Set([
     'bollywood movies',
     'marvel movies (english)',
-    'marvel movies (hindi)',
     'dc live-action movies (english)',
-    'dc live-action movies (hindi)',
     'dc animated movies',
   ]).has(normalized);
 }

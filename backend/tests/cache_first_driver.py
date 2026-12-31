@@ -56,13 +56,13 @@ for kind in ("popular", "trending", "latest"):
     for region in ("bollywood", "hollywood"):
         for page in (1, 2, 3):
             paths.append(f"/api/movies/catalogue/{kind}-{region}?page={page}")
-for key in ("marvel", "dc-live-action", "dc-animated"):
+for key in ("marvel", "dc", "dc-animated"):
     paths.append(f"/api/movies/catalogue/{key}?page=1")
 for key in main._EXTRA_CATALOGUES:
     paths.append(f"/api/catalogue/extra/{key}?page=1&page_size=18")
 paths += ["/api/catalogue/marvel?page=1&page_size=18", "/api/regional-movies/prebuilt"]
 for key in ("indian-popular", "indian-trending", "indian-latest", "hollywood-popular",
-            "hollywood-trending", "hollywood-latest", "marvel", "dc-live-action",
+            "hollywood-trending", "hollywood-latest", "marvel", "dc",
             "classics-web-series", "classics-anime"):
     paths.append(f"/api/tv/catalogue/{key}")
 paths += [f"/api/movies/ott/{movie_id}?region=IN" for movie_id in ott_ids]

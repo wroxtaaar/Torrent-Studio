@@ -40,7 +40,7 @@ test('DC Web Series pages use all 40 curated section records without duplicates'
   };
   const loadPage = page => sectionCache.tvCataloguePageFromSectionCache(
     section => searchApi.searchApi.getSectionCache(section),
-    'dc-live-action',
+    'dc',
     page,
   );
 
@@ -72,7 +72,7 @@ test('DC Web Series UI uses one section-backed pagination system above and below
   assert.equal((branch.match(/renderFranchisePagination\(dcWebSeriesCatalogue\.results\.length/g) || []).length, 2);
   assert.match(branch, /\.\.\.dcWebSeriesCatalogue\.results\][\s\S]*\.map\(/);
   assert.doesNotMatch(branch, /Load More/i);
-  assert.match(loaderSource, /loadTvCataloguePage\('dc-live-action', page\)/);
+  assert.match(loaderSource, /loadTvCataloguePage\('dc', page\)/);
   assert.match(loaderSource, /setFranchiseGridPage\(1\)/);
   assert.match(loaderSource, /setResults\(\[\]\)/);
   assert.doesNotMatch(loaderSource, /setDcWebSeriesCatalogue\(.*results:\s*\[/);

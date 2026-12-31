@@ -19,7 +19,7 @@ const SECTION_PAGE_SIZE = 18;
 
 const MOVIE_CATALOGUE_SECTIONS: Partial<Record<MovieCatalogueKey, SectionCacheLocation>> = {
   marvel: { section: 'marvel', subsection: 'movies' },
-  'dc-live-action': { section: 'dc', subsection: 'live-action' },
+  'dc': { section: 'dc', subsection: 'live-action' },
   'dc-animated': { section: 'dc', subsection: 'animated' },
   classics: { section: 'favourites', subsection: 'movies' },
   'highest-rated-hollywood': { section: 'highest-rated', subsection: 'hollywood' },
@@ -48,7 +48,7 @@ const TV_CATALOGUE_SECTIONS: Record<string, SectionCacheLocation> = {
   'bollywood-trending': { section: 'bollywood', subsection: 'tv-trending' },
   'bollywood-latest': { section: 'bollywood', subsection: 'tv-latest' },
   marvel: { section: 'marvel', subsection: 'series' },
-  'dc-live-action': { section: 'dc', subsection: 'series' },
+  'dc': { section: 'dc', subsection: 'series' },
   'classics-web-series': { section: 'favourites', subsection: 'series' },
   'classics-anime': { section: 'favourites', subsection: 'anime' },
   'highest-rated-popular': { section: 'highest-rated', subsection: 'tv' },
@@ -59,7 +59,7 @@ const TV_CATALOGUE_SECTIONS: Record<string, SectionCacheLocation> = {
 
 const FRANCHISE_SECTION_MODES: Record<string, SectionCacheLocation> = {
   marvel: { section: 'marvel', subsection: 'movies' },
-  'dc-live-action': { section: 'dc', subsection: 'live-action' },
+  'dc': { section: 'dc', subsection: 'live-action' },
   'dc-animated': { section: 'dc', subsection: 'animated' },
   classics: { section: 'favourites', subsection: 'movies' },
 };

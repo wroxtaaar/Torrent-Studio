@@ -29,7 +29,7 @@ from metadata import tmdb
 
 CATALOGUES = (
     "marvel",
-    "dc-live-action",
+    "dc",
     "dc-animated",
     "popular-hollywood",
     "trending-hollywood",

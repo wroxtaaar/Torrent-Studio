@@ -821,7 +821,7 @@ async def _build_marvel_catalogue() -> None:
 # Additional shared catalogues. Curated DC lists are long-lived; latest-release
 # catalogues are refreshed monthly and keep serving the previous good cache during refresh.
 _EXTRA_CATALOGUES: dict[str, dict[str, Any]] = {
-    "dc-live-action": {
+    "dc": {
         "file": "dc_live_action_catalogue.json", "version": 6, "refresh_days": 36500,
         "minimum_movies": 5, "mode": "fixed", "language": "english",
         "exclude_titles": [
@@ -924,15 +924,6 @@ _EXTRA_CATALOGUES: dict[str, dict[str, Any]] = {
         ],
     },
 }
-# Separate persistent caches keep English-original and Hindi/dubbed options
-# independent so neither language can pollute the other catalogue.
-_EXTRA_CATALOGUES["dc-live-action-hindi"] = {
-    **_EXTRA_CATALOGUES["dc-live-action"],
-    "file": "dc_live_action_hindi_catalogue.json",
-    "version": 6,
-    "language": "hindi",
-    "titles": list(_EXTRA_CATALOGUES["dc-live-action"]["titles"]),
-}
 _EXTRA_CATALOGUES["classics"] = {
     "file": "classics_catalogue.json",
     "version": 5,
@@ -1020,15 +1011,6 @@ _EXTRA_CATALOGUES["classics"] = {
         ("Kill Bill: Vol. 2", 2004),
     ],
 }
-_EXTRA_CATALOGUES["marvel-hindi"] = {
-    "file": "marvel_hindi_catalogue.json",
-    "version": 4,
-    "refresh_days": 36500,
-    "minimum_movies": 5,
-    "mode": "fixed",
-    "language": "hindi",
-    "titles": list(MARVEL_MOVIE_SEARCHES),
-}
 
 _EXTRA_CATALOGUE_PATHS = {
     key: Path(os.getenv("CATALOGUE_" + key.upper().replace("-", "_") + "_PATH", data_file(config["file"])))
@@ -1037,13 +1019,11 @@ _EXTRA_CATALOGUE_PATHS = {
 _CACHE_SEED_FILES = (
     "dc_animated_catalogue.json",
     "dc_live_action_catalogue.json",
-    "dc_live_action_hindi_catalogue.json",
     "classics_catalogue.json",
     "regional_tv_prebuilt_cache.json",
     "latest_bollywood_catalogue.json",
     "marvel_catalogue.json",
     "marvel_web_series_catalogue.json",
-    "marvel_hindi_catalogue.json",
     "bollywood_torrent_matched_catalogue.json",
 )
 
@@ -1923,7 +1903,7 @@ def _initialize_catalogue_caches() -> None:
     _warm_tmdb_ott_memory_cache()
     _seed_bundled_catalogue_caches()
     _read_marvel_catalogue()
-    for key in ("marvel-hindi", "dc-live-action", "dc-live-action-hindi", "dc-animated"):
+    for key in ("dc", "dc-animated"):
         _read_extra_catalogue(key)
 
 

@@ -32,7 +32,7 @@ function findOccurrences(source, value) {
 
 const movieCatalogueViews = [
   { label: 'Marvel Movies', mode: 'marvel', section: 'marvel', subsection: 'movies' },
-  { label: 'DC Movies', mode: 'dc-live-action', section: 'dc', subsection: 'live-action' },
+  { label: 'DC Movies', mode: 'dc', section: 'dc', subsection: 'live-action' },
   { label: 'DC Animated', mode: 'dc-animated', section: 'dc', subsection: 'animated' },
   { label: 'Favourites Movies', mode: 'classics', section: 'favourites', subsection: 'movies' },
 ];

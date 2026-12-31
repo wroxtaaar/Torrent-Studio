@@ -325,13 +325,13 @@ async def _tmdb_fetch_movie_catalogue(catalogue_key: str, page: int, released_on
         "popular-korean": ("ko", "popular"),
         "popular-anime": ("ja", "popular"),
     }
-    if catalogue_key in {"marvel", "dc-live-action", "dc-animated"}:
+    if catalogue_key in {"marvel", "dc", "dc-animated"}:
         franchise = "marvel" if catalogue_key == "marvel" else "dc"
         company_ids = await _tmdb_discovered_company_ids(franchise)
         params["with_companies"] = "|".join(company_ids)
         if catalogue_key == "dc-animated":
             params["with_genres"] = "16"
-        elif catalogue_key == "dc-live-action":
+        elif catalogue_key == "dc":
             params["without_genres"] = "16"
         payload = await _tmdb_get_json("discover/movie", params)
     elif catalogue_key in regional_modes:
@@ -1396,7 +1396,7 @@ async def _api_tmdb_movie_catalogue(
         return curated
 
     allowed = {
-        "marvel", "dc-live-action", "dc-animated",
+        "marvel", "dc", "dc-animated",
         "popular-bollywood", "trending-bollywood", "latest-bollywood",
         "popular-hollywood", "trending-hollywood",
         "popular-korean",

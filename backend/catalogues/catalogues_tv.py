@@ -463,7 +463,7 @@ async def api_tmdb_marvel_tv_catalogue(page: int = Query(1, ge=1, le=500)):
     return result
 
 
-@router.get("/api/tv/catalogue/dc-live-action")
+@router.get("/api/tv/catalogue/dc")
 async def api_tmdb_dc_live_action_tv_catalogue(page: int = Query(1, ge=1, le=500)):
     """Return curated live-action DC TV series cards enriched from TMDB."""
     cached_payload = _load_persistent_tv_catalogue(_DC_TV_CATALOGUE_CACHE, DC_TV_CATALOGUE_CACHE_FILE)
@@ -492,7 +492,7 @@ async def api_tmdb_dc_live_action_tv_catalogue(page: int = Query(1, ge=1, le=500
             tmdb_id = int(item["id"])
             return {"id": tmdb_id, "title": title, "year": int(year_match.group(1)) if year_match else year, "releaseDate": air_date, "overview": str(item.get("overview") or "").strip(), "posterUrl": TMDB_IMAGE_BASE + poster_path if poster_path else "", "backdropUrl": "https://image.tmdb.org/t/p/w780" + backdrop_path if backdrop_path else "", "rating": float(item.get("vote_average") or 0), "tmdbUrl": f"https://www.themoviedb.org/tv/{tmdb_id}", "streamingProviders": await _tv_streaming_providers(tmdb_id), "providerLink": "", "source": "TMDB"}
     results = await asyncio.gather(*(resolve_series(title, year) for title, year in DC_WEB_SERIES))
-    result = {"catalogue": "dc-live-action-web-series", "page": 1, "totalPages": 1, "totalResults": len(results), "provider": "TMDB + curated DC live-action series list", "results": results}
+    result = {"catalogue": "dc-web-series", "page": 1, "totalPages": 1, "totalResults": len(results), "provider": "TMDB + curated DC live-action series list", "results": results}
     _DC_TV_CATALOGUE_CACHE.update({"expiresAt": float("inf"), "payload": result})
     _save_persistent_tv_catalogue(DC_TV_CATALOGUE_CACHE_FILE, result)
     return result

@@ -1,7 +1,7 @@
 import { ImdbRatingResult, SearchMediaMetadata, TorrentSearchResult } from '../../api/client.ts';
 import { mergeSearchMetadataItems } from './grouping.ts';
 
-export type CachedFranchiseSearchMode = 'marvel' | 'marvel-hindi' | 'dc-live-action' | 'dc-live-action-hindi' | 'dc-animated' | 'classics';
+export type CachedFranchiseSearchMode = 'marvel' | 'dc' | 'dc-animated' | 'classics';
 
 export type FranchisePageCacheEntry = {
   results: TorrentSearchResult[];

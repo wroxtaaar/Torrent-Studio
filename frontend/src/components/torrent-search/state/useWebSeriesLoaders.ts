@@ -71,7 +71,7 @@ export function useWebSeriesLoaders({
     setDcWebSeriesLoading(true);
     setDcWebSeriesError('');
     try {
-      const cataloguePage = await loadTvCataloguePage('dc-live-action', page);
+      const cataloguePage = await loadTvCataloguePage('dc', page);
       if (
         generation === searchGenerationRef.current
         && requestGeneration === dcWebSeriesRequestGenerationRef.current
@@ -116,11 +116,11 @@ export function useWebSeriesLoaders({
     const requestGeneration = ++dcWebSeriesRequestGenerationRef.current;
     setDcWebSeriesLoading(true);
     try {
-      const firstPage = await loadTvCataloguePage('dc-live-action', 1);
+      const firstPage = await loadTvCataloguePage('dc', 1);
       const allResults = [...firstPage.results];
       for (let page = 2; page <= Math.min(firstPage.totalPages, 500); page += 1) {
         if (generation !== searchGenerationRef.current || requestGeneration !== dcWebSeriesRequestGenerationRef.current) return;
-        const nextPage = await loadTvCataloguePage('dc-live-action', page);
+        const nextPage = await loadTvCataloguePage('dc', page);
         for (const show of nextPage.results) {
           if (!allResults.some(existing => String(existing.id) === String(show.id))) allResults.push(show);
         }

@@ -12,9 +12,7 @@ from pathlib import Path
 BASE = Path(os.environ.get("HOME_DATA_DIR", str(Path.home() / "home-data")))
 CATALOGUES = (
     "marvel_catalogue.json",
-    "marvel_hindi_catalogue.json",
     "dc_live_action_catalogue.json",
-    "dc_live_action_hindi_catalogue.json",
     "dc_animated_catalogue.json",
     "latest_bollywood_catalogue.json",
 )

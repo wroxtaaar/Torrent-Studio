@@ -307,7 +307,7 @@ export function useTorrentSearchPanel({ seedrFiles, seedrDeletedFolderIds, onPre
   };
   const tmdbFranchiseLabels: Record<FranchiseTmdbKey, string> = {
     marvel: 'Marvel',
-    'dc-live-action': 'DC',
+    'dc': 'DC',
     'dc-animated': 'DC Animated',
   };
   const { visibleMovieCatalogueItems, ottPendingCount } = useVisibleMovieCatalogue({ movieCatalogue, isMarvelEnglishResults, showMarvelWebSeries, marvelFilmFilter, isDcLiveActionEnglishResults, streamingOnly, ottAvailabilityForMovie, ottAvailability });
@@ -778,7 +778,7 @@ export function useTorrentSearchPanel({ seedrFiles, seedrDeletedFolderIds, onPre
     setSizeSort(null);
     setTimeSort(null);
     setTmdbFranchiseKey(franchise);
-    const mode = franchise === 'marvel' ? 'marvel' : 'dc-live-action';
+    const mode = franchise === 'marvel' ? 'marvel' : 'dc';
     const category = franchise === 'marvel' ? 'Marvel' : 'DC';
     void runSearch(undefined, category, mode);
   };

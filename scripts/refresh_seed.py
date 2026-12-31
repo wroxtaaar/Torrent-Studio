@@ -40,8 +40,8 @@ GROUPS = {
     },
     "franchise": {
         "top": [
-            "marvel_catalogue.json", "marvel_hindi_catalogue.json", "marvel_web_series_catalogue.json",
-            "dc_live_action_catalogue.json", "dc_live_action_hindi_catalogue.json",
+            "marvel_catalogue.json", "marvel_web_series_catalogue.json",
+            "dc_live_action_catalogue.json",
             "dc_animated_catalogue.json", "classics_catalogue.json",
             "classics_web_series_tv_catalogue.json", "classics_anime_tv_catalogue.json",
         ],

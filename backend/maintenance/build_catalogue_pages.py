@@ -15,27 +15,19 @@ SEED = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().paren
 PAGE_SIZE = 18
 SOURCES = {
     "marvel": "marvel_catalogue.json",
-    "marvel-hindi": "marvel_hindi_catalogue.json",
-    "dc-live-action": "dc_live_action_catalogue.json",
-    "dc-live-action-hindi": "dc_live_action_hindi_catalogue.json",
+    "dc": "dc_live_action_catalogue.json",
     "dc-animated": "dc_animated_catalogue.json",
     "classics": "classics_catalogue.json",
 }
 CHRONOLOGICAL_CATALOGUES = {
     "marvel",
-    "dc-live-action",
-    "dc-live-action-hindi",
+    "dc",
     "dc-animated",
     "classics",
 }
 EXCLUDED_TITLES = {
     "marvel": {"nextavengersheroesoftomorrow"},
-    "dc-live-action": {
-        "supermaniithericharddonnercut",
-        "watchmenchapteri",
-        "watchmenchapterii",
-    },
-    "dc-live-action-hindi": {
+    "dc": {
         "supermaniithericharddonnercut",
         "watchmenchapteri",
         "watchmenchapterii",

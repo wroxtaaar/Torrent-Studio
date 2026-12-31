@@ -41,7 +41,7 @@ const searchApi = await import(
 
 const catalogues = [
   { mode: 'marvel', section: 'marvel', subsection: 'movies', records: 96 },
-  { mode: 'dc-live-action', section: 'dc', subsection: 'live-action', records: 44 },
+  { mode: 'dc', section: 'dc', subsection: 'live-action', records: 44 },
   { mode: 'dc-animated', section: 'dc', subsection: 'animated', records: 59 },
   { mode: 'classics', section: 'favourites', subsection: 'movies', records: 75 },
 ];

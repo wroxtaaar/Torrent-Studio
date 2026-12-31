@@ -112,7 +112,7 @@ export interface TvCataloguePage {
 
 export type MovieCatalogueKey =
   | 'marvel'
-  | 'dc-live-action'
+  | 'dc'
   | 'dc-animated'
   | 'classics'
   | 'highest-rated-hollywood' | 'highest-rated-bollywood'

@@ -1,8 +1,8 @@
 export type NexStreamTitle = { id: number; title: string; date: string; overview: string; poster: string | null; type: 'movie' | 'tv'; anime?: boolean };
 
-export type FranchiseTmdbKey = 'marvel' | 'dc-live-action' | 'dc-animated';
+export type FranchiseTmdbKey = 'marvel' | 'dc' | 'dc-animated';
 
-export type CachedFranchiseKey = 'marvel' | 'dc-live-action';
+export type CachedFranchiseKey = 'marvel' | 'dc';
 
 export type MainCatalogueMenu = 'dc' | 'bollywood' | 'hollywood';
 

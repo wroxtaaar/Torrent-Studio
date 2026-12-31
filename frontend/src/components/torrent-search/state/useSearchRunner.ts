@@ -16,7 +16,7 @@ import { useNexStreamFlow } from './useNexStreamFlow.ts';
 import { useRecentSearches } from './useRecentSearches.ts';
 
 export function useSearchRunner({ setFranchiseGridPage, setActiveFranchiseSearchMode, franchisePageRequestRef, franchisePageGenerationRef, franchiseLoadedPagesRef, posterFirstPageReadyRef, setPosterFirstPageReady, setIsPresetCatalogueAction, setIsMarvelEnglishResults, setIsDcLiveActionEnglishResults, setShowMarvelWebSeries, setError, setSearched, setIsSearching, setCatalogueBuildProgress, setCatalogueExpectedTitles, setMovieCatalogue, franchiseGridPageSize, franchiseGridPage, setShowDcWebSeries, setMovieTorrentSearchError, setMovieTorrentPreviewCatalogueId, movieTorrentSearchControllerRef, movieTorrentSearchGenerationRef, setMovieTorrentSearchLoading, setMovieTorrentPickerGroups, setMovieTorrentPreviewGroup, setExpandedSearchGroupKey, query, setResults, searchGenerationRef, searchRequestRef, setShowRecentSearches, setQuery, setSearchMetadata, setSearchMetadataStatus, setImdbRatingsByKey, setSearchAvailabilityByGroup, setSelectedQualityByGroup, setPosterOverrides, posterMetadataFailedRef, posterLoadedRef, posterBackgroundQueueRef, posterBackgroundQueuedRef, posterBackgroundAttemptsRef, posterBackgroundGenerationRef, saveRecentSearch, searchNexStreamTitles, nexStreamSearchGenerationRef, nexStreamSearchControllerRef, setNexStreamLoading, setNexStreamSearchMode, setNexStreamResults, setNexStreamError, setNexStreamPlayer }: Pick<ReturnType<typeof useCatalogueNavigationState>, 'setFranchiseGridPage' | 'setActiveFranchiseSearchMode' | 'franchisePageRequestRef' | 'franchisePageGenerationRef' | 'franchiseLoadedPagesRef' | 'posterFirstPageReadyRef' | 'setPosterFirstPageReady' | 'setIsPresetCatalogueAction' | 'setIsMarvelEnglishResults' | 'setIsDcLiveActionEnglishResults' | 'setShowMarvelWebSeries' | 'setError' | 'setSearched' | 'setIsSearching' | 'setCatalogueBuildProgress' | 'setCatalogueExpectedTitles' | 'setMovieCatalogue' | 'franchiseGridPageSize' | 'franchiseGridPage'> & Pick<ReturnType<typeof useWebSeriesState>, 'setShowDcWebSeries'> & Pick<ReturnType<typeof useMoviePreviewState>, 'setMovieTorrentSearchError' | 'setMovieTorrentPreviewCatalogueId' | 'movieTorrentSearchControllerRef' | 'movieTorrentSearchGenerationRef' | 'setMovieTorrentSearchLoading' | 'setMovieTorrentPickerGroups' | 'setMovieTorrentPreviewGroup' | 'setExpandedSearchGroupKey'> & Pick<ReturnType<typeof useSearchInputState>, 'query' | 'setResults' | 'searchGenerationRef' | 'searchRequestRef' | 'setShowRecentSearches' | 'setQuery'> & Pick<ReturnType<typeof useSearchMetadataState>, 'setSearchMetadata' | 'setSearchMetadataStatus' | 'setImdbRatingsByKey' | 'setSearchAvailabilityByGroup' | 'setSelectedQualityByGroup'> & Pick<ReturnType<typeof usePosterState>, 'setPosterOverrides' | 'posterMetadataFailedRef' | 'posterLoadedRef' | 'posterBackgroundQueueRef' | 'posterBackgroundQueuedRef' | 'posterBackgroundAttemptsRef' | 'posterBackgroundGenerationRef'> & Pick<ReturnType<typeof useRecentSearches>, 'saveRecentSearch'> & Pick<ReturnType<typeof useNexStreamFlow>, 'searchNexStreamTitles'> & Pick<ReturnType<typeof useNexStreamState>, 'nexStreamSearchGenerationRef' | 'nexStreamSearchControllerRef' | 'setNexStreamLoading' | 'setNexStreamSearchMode' | 'setNexStreamResults' | 'setNexStreamError' | 'setNexStreamPlayer'>) {
-  const runSearch = async (event?: React.FormEvent, searchOverride?: string, searchMode?: 'marvel' | 'marvel-hindi' | 'dc-live-action' | 'dc-live-action-hindi' | 'dc-animated' | 'classics') => {
+  const runSearch = async (event?: React.FormEvent, searchOverride?: string, searchMode?: 'marvel' | 'dc' | 'dc-animated' | 'classics') => {
     event?.preventDefault();
     setHighQualityPostersReady(false);
     setFranchiseGridPage(1);
@@ -29,12 +29,12 @@ export function useSearchRunner({ setFranchiseGridPage, setActiveFranchiseSearch
     setPosterFirstPageReady(false);
     setIsPresetCatalogueAction(Boolean(searchMode));
     setIsMarvelEnglishResults(searchMode === 'marvel');
-    setIsDcLiveActionEnglishResults(searchMode === 'dc-live-action');
+    setIsDcLiveActionEnglishResults(searchMode === 'dc');
     setShowDcWebSeries(false);
-    setIsDcLiveActionEnglishResults(searchMode === 'dc-live-action');
+    setIsDcLiveActionEnglishResults(searchMode === 'dc');
     setShowMarvelWebSeries(false);
     setShowDcWebSeries(false);
-    const chronologicalFranchiseModes = new Set(['marvel', 'marvel-hindi', 'dc-live-action', 'dc-live-action-hindi', 'dc-animated', 'classics']);
+    const chronologicalFranchiseModes = new Set(['marvel', 'dc', 'dc-animated', 'classics']);
     setMovieTorrentSearchError('');
     setMovieTorrentPreviewCatalogueId(null);
     movieTorrentSearchControllerRef.current?.abort();
@@ -126,9 +126,7 @@ export function useSearchRunner({ setFranchiseGridPage, setActiveFranchiseSearch
         : Promise.allSettled([
             api.getMarvelCatalogue(controller.signal),
             ...[
-              'marvel-hindi',
-              'dc-live-action',
-              'dc-live-action-hindi',
+              'dc',
               'dc-animated',
             ].map(key => api.getCatalogue(key, controller.signal)),
           ].map(request => request.then(response => {
