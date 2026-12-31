@@ -729,14 +729,42 @@ async def _resolve_nexstream_api(media_type: str, tmdb_id: int, season: int | No
     return result
 
 
-_SEASON_YEARS_MEMO: dict[int, dict[str, str]] = {}
+_SEASON_YEARS_PATH = Path(os.getenv("NEXSTREAM_SEASON_YEARS_PATH", data_file("nexstream_season_years.json")))
+_SEASON_YEARS_LOCK = threading.RLock()
+_SEASON_YEARS_MEMO: dict[str, dict[str, str]] | None = None
+
+
+def _season_years_store() -> dict[str, dict[str, str]]:
+    """Saved season release years, {tmdbId: {season: year}}: read from disk once, then kept in memory."""
+    global _SEASON_YEARS_MEMO
+    if _SEASON_YEARS_MEMO is None:
+        try:
+            loaded = json.loads(_SEASON_YEARS_PATH.read_text(encoding="utf-8"))
+            _SEASON_YEARS_MEMO = loaded if isinstance(loaded, dict) else {}
+        except (OSError, ValueError):
+            _SEASON_YEARS_MEMO = {}
+    return _SEASON_YEARS_MEMO
+
+
+def _save_season_years(tmdb_id: int, years: dict[str, str]) -> None:
+    with _SEASON_YEARS_LOCK:
+        store = _season_years_store()
+        store[str(tmdb_id)] = years
+        try:
+            _SEASON_YEARS_PATH.parent.mkdir(parents=True, exist_ok=True)
+            temporary = _SEASON_YEARS_PATH.with_suffix(".tmp")
+            temporary.write_text(json.dumps(store, separators=(",", ":")), encoding="utf-8")
+            os.replace(temporary, _SEASON_YEARS_PATH)
+        except OSError:
+            pass   # the in-memory copy still serves this process
 
 
 @router.get("/api/nexstream/season-years")
 async def get_season_years(tmdb_id: int = Query(..., gt=0)):
     """Release year of each season of a show ({"1": "2014", ...}). Best effort: an empty map never breaks the popup."""
-    if tmdb_id in _SEASON_YEARS_MEMO:
-        return {"tmdbId": tmdb_id, "years": _SEASON_YEARS_MEMO[tmdb_id]}
+    saved = _season_years_store().get(str(tmdb_id))
+    if saved:
+        return {"tmdbId": tmdb_id, "years": saved}
     show_cache = (_read_episode_cache_document().get("shows") or {}).get(str(tmdb_id)) or {}
     cached = {
         str(item.get("seasonNumber")): str(item.get("airDate"))[:4]
@@ -744,14 +772,13 @@ async def get_season_years(tmdb_id: int = Query(..., gt=0)):
         if isinstance(item, dict) and item.get("seasonNumber") is not None and item.get("airDate")
     }
     if cached:
-        _SEASON_YEARS_MEMO[tmdb_id] = cached
+        _save_season_years(tmdb_id, cached)
         return {"tmdbId": tmdb_id, "years": cached}
     api_keys = _env_values("TMDB_API_KEYS", "TMDB_API_KEY")
     bearer_tokens = _env_values("TMDB_READ_ACCESS_TOKENS", "TMDB_READ_ACCESS_TOKEN", "TMDB_BEARER_TOKEN")
     if not _live_title_search_allowed() or (not api_keys and not bearer_tokens):
         return {"tmdbId": tmdb_id, "years": {}}
     years: dict[str, str] = {}
-    air_dates: dict[str, str] = {}
     try:
         async with _InstrumentedAsyncClient(timeout=httpx.Timeout(8.0), follow_redirects=True, allow_in_cache_only=True) as client:
             attempts = [({"Authorization": "Bearer " + token}, {}) for token in bearer_tokens] + [({}, {"api_key": key}) for key in api_keys]
@@ -762,21 +789,12 @@ async def get_season_years(tmdb_id: int = Query(..., gt=0)):
                 for item in response.json().get("seasons") or []:
                     number = int(item.get("season_number") or 0)
                     if number > 0 and item.get("air_date"):
-                        air_dates[str(number)] = str(item["air_date"])
                         years[str(number)] = str(item["air_date"])[:4]
                 break
     except Exception:
         return {"tmdbId": tmdb_id, "years": {}}
     if years:
-        _SEASON_YEARS_MEMO[tmdb_id] = years
-        with _NEXSTREAM_EPISODE_CACHE_LOCK:   # keep the dates next to the saved seasons for next time
-            data = _read_episode_cache_document()
-            saved = ((data.get("shows") or {}).get(str(tmdb_id)) or {}).get("seasons")
-            if isinstance(saved, list) and saved:
-                for item in saved:
-                    if isinstance(item, dict) and str(item.get("seasonNumber")) in air_dates:
-                        item["airDate"] = air_dates[str(item["seasonNumber"])]
-                _write_episode_cache_document(data)
+        _save_season_years(tmdb_id, years)
     return {"tmdbId": tmdb_id, "years": years}
 
 
