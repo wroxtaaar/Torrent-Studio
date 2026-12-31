@@ -1,4 +1,4 @@
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { api } from '../../api/client.ts';
 import type { TvCatalogueItem } from '../../api/client.ts';
 import { MoviePrepareCard, imdbTitleLink, type MovieCardImdb } from '../MovieCards.tsx';
@@ -8,7 +8,6 @@ import { TvShowCard, tvCardModel, tvPosterErrorHandler } from './TvShowCard.tsx'
 import { createTvTorrentStore, tvShowKey } from './tvTorrentStore.ts';
 import { openWebtorDownload } from './webtor.ts';
 import { TvSeasonActions } from './TvSeasonActions.tsx';
-import { SeriesPopup } from './SeriesPopup.tsx';
 
 // One store for the whole app: one open series card at a time, lookups cached for the session.
 // The lookup runs only from a card tap (see tvTorrentStore.open), never on page load or paging.
@@ -31,7 +30,6 @@ export const TvShowTile: React.FC<{
   torrents?: boolean;
 }> = ({ show, imdb, onPlay, torrents = true }) => {
   const openKey = useSyncExternalStore(tvTorrents.subscribe, tvTorrents.getOpenKey, tvTorrents.getOpenKey);
-  const [browseOpen, setBrowseOpen] = useState(false);
   const open = () => (torrents ? tvTorrents.open(show, onPlay) : onPlay());
   if (openKey !== tvShowKey(show)) return <TvShowCard show={show} imdb={imdb} onOpen={open} />;
 
@@ -56,16 +54,11 @@ export const TvShowTile: React.FC<{
       variantsAriaLabel={`Seasons and quality for ${show.title}`}
       prepared={null}
       actions={releases.length > 0 ? (
-        <TvSeasonActions releases={releases} onPlay={onPlay} onBrowse={() => setBrowseOpen(true)}
+        <TvSeasonActions releases={releases} onPlay={onPlay} tmdbId={show.id}
           onWebtorDownload={row => { openWebtorDownload(String(row.magnetUrl)); }} />
       ) : undefined}
       directStream={{ label: 'Play', disabled: false, onClick: onPlay }}
     />
-    {browseOpen && (
-      <SeriesPopup title={show.title} year={displayYear} tmdbId={show.id} posterSrc={show.posterUrl ? lowQualityPosterUrl(show.posterUrl) : ''} releases={releases}
-        onClose={() => setBrowseOpen(false)}
-        onPlay={() => { setBrowseOpen(false); onPlay(); }} />
-    )}
     </>
   );
 };

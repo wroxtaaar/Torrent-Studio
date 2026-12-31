@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Download, Play } from 'lucide-react';
 import type { TorrentSearchResult } from '../../api/types.ts';
 import { formatBytes } from '../../utils/formatters.ts';
@@ -36,17 +36,28 @@ export function groupByQuality(rows: TorrentSearchResult[]): { bucket: Resolutio
 /**
  * Series actions, same layout as the movie card: season chips (only when there is more than one season), then
  * [Play] [Play HD] and a full-width [Download]. Download opens the 720p / 1080p / 4K bar for the chosen season; picking a
- * size opens that pack on Webtor. Play HD opens the seasons / episodes pop-up.
+ * size opens that pack on Webtor. Play HD opens the same bar (Webtor plays and downloads), so there is no pop-up.
  */
 export const TvSeasonActions: React.FC<{
   releases: TorrentSearchResult[];
   onPlay: () => void;
   onWebtorDownload: (row: TorrentSearchResult) => void;
-  onBrowse?: () => void;
-}> = ({ releases, onPlay, onWebtorDownload, onBrowse }) => {
+  tmdbId?: number | string;
+}> = ({ releases, onPlay, onWebtorDownload, tmdbId }) => {
+  // Release year of each season (best effort; chips stay S1, S2 ... when unknown).
+  const [seasonYears, setSeasonYears] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!tmdbId) return;
+    let live = true;
+    fetch('/api/nexstream/season-years?tmdb_id=' + encodeURIComponent(String(tmdbId)))
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (live && data && data.years) setSeasonYears(data.years); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [tmdbId]);
   const chips = useMemo(() => groupBySeason(releases.filter(row => row.magnetUrl)), [releases]);
   const [seasonId, setSeasonId] = useState('');
-  const [downloadOpen, setDownloadOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<'' | 'hd' | 'download'>('');
   // With several seasons nothing is chosen until the person taps a season bubble; a single season is chosen for them.
   const season = chips.length === 1 ? chips[0] : chips.find(chip => chip.id === seasonId);
   const buckets = useMemo(() => groupByQuality(season?.rows || []).map(group => ({
@@ -63,23 +74,25 @@ export const TvSeasonActions: React.FC<{
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-1.5">
-        <button type="button" onClick={onPlay} className={tileClass + ' ' + (onBrowse ? 'col-span-1' : 'col-span-2') + ' border border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25'}>
+        <button type="button" onClick={onPlay} className={tileClass + ' ' + (chips.length > 0 ? 'col-span-1' : 'col-span-2') + ' border border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25'}>
           <Play className="h-3 w-3 shrink-0 fill-current" /><span>Play</span>
         </button>
-        {onBrowse && (
-          <button type="button" onClick={onBrowse} className={tileClass + ' col-span-1 border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'}>
+        {chips.length > 0 && (
+          <button type="button" aria-expanded={openPanel === 'hd'} onClick={() => setOpenPanel(open => (open === 'hd' ? '' : 'hd'))}
+            className={tileClass + ' col-span-1 border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'}>
             <Play className="h-3 w-3 shrink-0 fill-current" /><span>Play HD</span>
+            <ChevronDown aria-hidden="true" className={'h-3 w-3 shrink-0 transition-transform ' + (openPanel === 'hd' ? 'rotate-180' : '')} />
           </button>
         )}
         {chips.length > 0 && (
-          <button type="button" aria-expanded={downloadOpen} onClick={() => setDownloadOpen(open => !open)}
+          <button type="button" aria-expanded={openPanel === 'download'} onClick={() => setOpenPanel(open => (open === 'download' ? '' : 'download'))}
             className={tileClass + ' col-span-2 bg-cyan-500 text-slate-950 hover:bg-cyan-400'}>
             <Download className="h-3 w-3 shrink-0" /><span>Download</span>
-            <ChevronDown aria-hidden="true" className={'h-3 w-3 shrink-0 transition-transform ' + (downloadOpen ? 'rotate-180' : '')} />
+            <ChevronDown aria-hidden="true" className={'h-3 w-3 shrink-0 transition-transform ' + (openPanel === 'download' ? 'rotate-180' : '')} />
           </button>
         )}
       </div>
-      {downloadOpen && chips.length > 0 && (
+      {openPanel && chips.length > 0 && (
         <div className="space-y-2">
           {chips.length > 1 && (
             <div role="tablist" aria-label="Season" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
@@ -89,13 +102,14 @@ export const TvSeasonActions: React.FC<{
                   <button key={chip.id} role="tab" aria-selected={on} type="button" onClick={() => setSeasonId(chip.id)}
                     className={'shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ' + (on ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_12px_rgba(34,211,238,0.5)]' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800')}>
                     {chip.label}
+                    {/^s\d+$/.test(chip.id) && seasonYears[chip.id.slice(1)] ? <span className="ml-1 text-[10px] font-medium opacity-70">{seasonYears[chip.id.slice(1)]}</span> : null}
                   </button>
                 );
               })}
             </div>
           )}
           {season && buckets.length > 0 && (
-            <QualityPanel key={season.id} buckets={buckets} ariaLabel="Download: choose a resolution, then a size" close={() => setDownloadOpen(false)} />
+            <QualityPanel key={season.id} buckets={buckets} ariaLabel={(openPanel === 'hd' ? 'Play HD' : 'Download') + ': choose a resolution, then a size (opens Webtor)'} close={() => setOpenPanel('')} />
           )}
         </div>
       )}
