@@ -64,7 +64,7 @@ export const TvShowTile: React.FC<{
     {browseOpen && (
       <SeriesPopup title={show.title} year={displayYear} tmdbId={show.id} posterSrc={show.posterUrl ? lowQualityPosterUrl(show.posterUrl) : ''} releases={releases}
         onClose={() => setBrowseOpen(false)}
-        onPlayEpisode={pack => { if (pack.magnetUrl) openWebtorDownload(String(pack.magnetUrl)); }} />
+        onPlay={() => { setBrowseOpen(false); onPlay(); }} />
     )}
     </>
   );
