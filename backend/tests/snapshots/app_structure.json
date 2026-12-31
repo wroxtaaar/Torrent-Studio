@@ -712,6 +712,13 @@
     [
      "GET"
     ],
+    "/api/nexstream/season-years",
+    "get_season_years"
+   ],
+   [
+    [
+     "GET"
+    ],
     "/api/nexstream/resolve",
     "resolve_nexstream"
    ],
@@ -1479,6 +1486,13 @@
     ],
     "/api/nexstream/episodes",
     "get_tv_episodes"
+   ],
+   [
+    [
+     "GET"
+    ],
+    "/api/nexstream/season-years",
+    "get_season_years"
    ],
    [
     [

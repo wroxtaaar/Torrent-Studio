@@ -20,11 +20,23 @@ type Files = { name: string; files: { index: number; name: string; size: number;
 export const SeriesPopup: React.FC<{
   title: string;
   year?: string | number;
+  tmdbId?: number | string;
   posterSrc?: string;
   releases: TorrentSearchResult[];
   onClose: () => void;
   onPlayEpisode: (pack: TorrentSearchResult, path: string, label: string) => void;
-}> = ({ title, year, posterSrc, releases, onClose, onPlayEpisode }) => {
+}> = ({ title, year, tmdbId, posterSrc, releases, onClose, onPlayEpisode }) => {
+  // Release year of each season (best effort; the chips just stay as S1, S2 ... when it is unknown).
+  const [seasonYears, setSeasonYears] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!tmdbId) return;
+    let live = true;
+    fetch('/api/nexstream/season-years?tmdb_id=' + encodeURIComponent(String(tmdbId)))
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (live && data && data.years) setSeasonYears(data.years); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [tmdbId]);
   const seasons = useMemo(() => groupBySeason(releases.filter(row => row.magnetUrl)), [releases]);
   const [seasonId, setSeasonId] = useState(() => seasons[0]?.id || '');
   const season = seasons.find(chip => chip.id === seasonId) || seasons[0];
@@ -96,6 +108,7 @@ export const SeriesPopup: React.FC<{
                   <button key={chip.id} role="tab" aria-selected={on} type="button" onClick={() => { setSeasonId(chip.id); setBucket(''); setPackKey(''); }}
                     className={'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ' + (on ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_14px_rgba(34,211,238,0.5)]' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800')}>
                     {chip.label}
+                    {seasonYears[chip.id.replace(/^s/, '')] && /^s\d+$/.test(chip.id) ? <span className="ml-1.5 text-[10px] font-medium opacity-70">{seasonYears[chip.id.replace(/^s/, '')]}</span> : null}
                   </button>
                 );
               })}

@@ -631,7 +631,7 @@ async def get_tv_episodes(
 
         show = await tmdb_get(f"/tv/{tmdb_id}")
         seasons = [
-            {"seasonNumber": int(item.get("season_number", 0)), "name": str(item.get("name") or f"Season {item.get('season_number', 0)}"), "episodeCount": int(item.get("episode_count", 0))}
+            {"seasonNumber": int(item.get("season_number", 0)), "name": str(item.get("name") or f"Season {item.get('season_number', 0)}"), "episodeCount": int(item.get("episode_count", 0)), "airDate": str(item.get("air_date") or "")}
             for item in show.get("seasons", [])
             if isinstance(item, dict) and int(item.get("season_number", 0)) > 0
         ]
@@ -727,6 +727,57 @@ async def _resolve_nexstream_api(media_type: str, tmdb_id: int, season: int | No
     }
     _set_nexstream_cache(cache_key, result)
     return result
+
+
+_SEASON_YEARS_MEMO: dict[int, dict[str, str]] = {}
+
+
+@router.get("/api/nexstream/season-years")
+async def get_season_years(tmdb_id: int = Query(..., gt=0)):
+    """Release year of each season of a show ({"1": "2014", ...}). Best effort: an empty map never breaks the popup."""
+    if tmdb_id in _SEASON_YEARS_MEMO:
+        return {"tmdbId": tmdb_id, "years": _SEASON_YEARS_MEMO[tmdb_id]}
+    show_cache = (_read_episode_cache_document().get("shows") or {}).get(str(tmdb_id)) or {}
+    cached = {
+        str(item.get("seasonNumber")): str(item.get("airDate"))[:4]
+        for item in (show_cache.get("seasons") or [])
+        if isinstance(item, dict) and item.get("seasonNumber") is not None and item.get("airDate")
+    }
+    if cached:
+        _SEASON_YEARS_MEMO[tmdb_id] = cached
+        return {"tmdbId": tmdb_id, "years": cached}
+    api_keys = _env_values("TMDB_API_KEYS", "TMDB_API_KEY")
+    bearer_tokens = _env_values("TMDB_READ_ACCESS_TOKENS", "TMDB_READ_ACCESS_TOKEN", "TMDB_BEARER_TOKEN")
+    if not _live_title_search_allowed() or (not api_keys and not bearer_tokens):
+        return {"tmdbId": tmdb_id, "years": {}}
+    years: dict[str, str] = {}
+    air_dates: dict[str, str] = {}
+    try:
+        async with _InstrumentedAsyncClient(timeout=httpx.Timeout(8.0), follow_redirects=True, allow_in_cache_only=True) as client:
+            attempts = [({"Authorization": "Bearer " + token}, {}) for token in bearer_tokens] + [({}, {"api_key": key}) for key in api_keys]
+            for headers, params in attempts:
+                response = await client.get(f"https://api.themoviedb.org/3/tv/{tmdb_id}", headers={"Accept": "application/json", **headers}, params=params)
+                if response.status_code != 200:
+                    continue
+                for item in response.json().get("seasons") or []:
+                    number = int(item.get("season_number") or 0)
+                    if number > 0 and item.get("air_date"):
+                        air_dates[str(number)] = str(item["air_date"])
+                        years[str(number)] = str(item["air_date"])[:4]
+                break
+    except Exception:
+        return {"tmdbId": tmdb_id, "years": {}}
+    if years:
+        _SEASON_YEARS_MEMO[tmdb_id] = years
+        with _NEXSTREAM_EPISODE_CACHE_LOCK:   # keep the dates next to the saved seasons for next time
+            data = _read_episode_cache_document()
+            saved = ((data.get("shows") or {}).get(str(tmdb_id)) or {}).get("seasons")
+            if isinstance(saved, list) and saved:
+                for item in saved:
+                    if isinstance(item, dict) and str(item.get("seasonNumber")) in air_dates:
+                        item["airDate"] = air_dates[str(item["seasonNumber"])]
+                _write_episode_cache_document(data)
+    return {"tmdbId": tmdb_id, "years": years}
 
 
 @router.get("/api/nexstream/resolve")
