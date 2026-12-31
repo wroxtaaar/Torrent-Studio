@@ -148,6 +148,7 @@ class EpisodeMetadataCacheTests(unittest.TestCase):
         self.cache_path.write_text(json.dumps({"shows": {
             "101": {
                 "tmdbId": 101,
+                "airDatesFetched": True,
                 "seasons": [
                     {"seasonNumber": 1, "name": "Season 1", "episodeCount": 1},
                     {"seasonNumber": 2, "name": "Season 2", "episodeCount": 1},
