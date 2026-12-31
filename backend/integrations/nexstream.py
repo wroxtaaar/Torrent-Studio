@@ -443,6 +443,12 @@ def _merge_episode_cache_data(persistent: dict, bundled: dict) -> bool:
                 persistent_seasons.append(json.loads(json.dumps(season)))
                 known_seasons.add(season_key)
                 changed = True
+            elif season.get("airDate"):
+                # seasons saved before release dates were kept pick the date up from the bundle
+                for saved in persistent_seasons:
+                    if isinstance(saved, dict) and str(saved.get("seasonNumber")) == season_key and not saved.get("airDate"):
+                        saved["airDate"] = season["airDate"]
+                        changed = True
         if persistent_show.get("seasonsFetched") is not True and bundled_show.get("seasonsFetched") is True:
             persistent_show["seasonsFetched"] = True
             changed = True

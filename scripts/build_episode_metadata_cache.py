@@ -292,6 +292,7 @@ def _season_rows(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "seasonNumber": season_number,
             "name": str(item.get("name") or f"Season {season_number}"),
             "episodeCount": episode_count,
+            "airDate": str(item.get("air_date") or ""),
         })
     return sorted(seasons, key=lambda season: season["seasonNumber"])
 
@@ -431,8 +432,10 @@ async def build_episode_cache(
             async with show_limit:
                 show = _cache_show(cache, tmdb_id)
                 has_season_listing = (
-                    show.get("seasonsFetched") is True
-                    or (isinstance(show.get("seasons"), list) and bool(show["seasons"]))
+                    (show.get("seasonsFetched") is True
+                     or (isinstance(show.get("seasons"), list) and bool(show["seasons"])))
+                    # one more look at shows saved before season release dates were kept
+                    and show.get("airDatesFetched") is True
                 )
                 if not has_season_listing:
                     try:
@@ -448,6 +451,7 @@ async def build_episode_cache(
                         return
                     show["seasons"] = _season_rows(details)
                     show["seasonsFetched"] = True
+                    show["airDatesFetched"] = True
                     await persist()
 
                 seasons = _season_rows({
@@ -456,6 +460,7 @@ async def build_episode_cache(
                             "season_number": item.get("seasonNumber"),
                             "name": item.get("name"),
                             "episode_count": item.get("episodeCount"),
+                            "air_date": item.get("airDate"),
                         }
                         for item in show.get("seasons") or []
                         if isinstance(item, dict)
