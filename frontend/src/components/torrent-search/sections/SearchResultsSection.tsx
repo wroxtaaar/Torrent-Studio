@@ -27,6 +27,12 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
   const pagedTotal = activeTopSection === 'marvel' && !showMarvelWebSeries && marvelFilmFilter !== 'all'
     ? groupedResults.length
     : Math.max(groupedResults.length, catalogueExpectedTitles);
+  // No poster anywhere: the image failed, the background resolver found nothing, and nothing loaded since.
+  const isPosterless = (group: { posterResult: Parameters<typeof posterKeyFor>[0] }) => {
+    const key = posterKeyFor(group.posterResult);
+    return Boolean(key && posterOverrides['none:' + key] && !posterOverrides[key] && metadataPosterFailed[key] && !posterLoadedRef.current.has(key));
+  };
+
   return (
     <>
       {(results.length > 0 || regionalWebSeriesLoading || Boolean(regionalWebSeriesError) || Boolean(regionalWebSeriesCatalogue) || showDcWebSeries || (activeTopSection === 'classics' && classicsContentTab !== null)) && (
@@ -188,7 +194,7 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
           <div
             className="grid grid-cols-2 items-stretch gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:rounded-2xl lg:border-0 lg:bg-transparent lg:gap-4 lg:w-full lg:max-w-none lg:mx-0 lg:p-0 lg:divide-y-0 lg:overflow-visible"
           >
-            {groupedResults.slice((franchiseGridPage - 1) * franchiseGridPageSize, franchiseGridPage * franchiseGridPageSize).map((group, index) => {
+            {[...groupedResults.filter(g => !isPosterless(g)), ...groupedResults.filter(g => isPosterless(g))].slice((franchiseGridPage - 1) * franchiseGridPageSize, franchiseGridPage * franchiseGridPageSize).map((group, index) => {
               const selectedKey = selectedQualityByGroup[group.key];
               const result = group.variants.find(variant => torrentResultKey(variant) === selectedKey) || group.variants[0];
               const posterResult = group.posterResult;
@@ -237,6 +243,67 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
                 posterOverrides[groupPosterKey] ||
                 posterResult?.posterUrl ||
                 posterImageUrlForResult(posterResult);
+
+              const prepareState = prepareStateFor(result);
+              const playBusy = nexStreamResolvingId !== null || (nexStreamLoading && normalizeGroupTitle(nexStreamLoadingTitle) === normalizeGroupTitle(mediaDisplayTitle || group.title));
+              const actionButtons = (
+                <MovieActionButtons
+                  title={mediaDisplayTitle}
+                  year={mediaMetadata?.year || group.year}
+                  tmdbId={mediaMetadata?.tmdbId || mediaMetadata?.id || posterResult?.tmdbId || posterResult?.id}
+                  play={{
+                    disabled: playBusy,
+                    resolving: playBusy,
+                    onClick: () => {
+                      if (titleMatches.length > 0) {
+                        void playWithNexStream(titleMatches[0]);
+                        return;
+                      }
+                      const tmdbId = Number(mediaMetadata?.tmdbId || mediaMetadata?.id);
+                      if (Number.isInteger(tmdbId) && tmdbId > 0) {
+                        void playWithNexStream({
+                          id: tmdbId,
+                          title: mediaDisplayTitle || group.title,
+                          date: String(mediaMetadata?.year || group.year || ''),
+                          overview: mediaMetadata?.overview || '',
+                          poster: mediaMetadata?.posterUrl || null,
+                          type: 'movie',
+                        });
+                      } else {
+                        void searchNexStreamTitles(mediaDisplayTitle || group.title, 'movie');
+                      }
+                    },
+                  }}
+                  prepare={orderTorrents(group.variants).length === 0 ? undefined : {
+                    chips: orderTorrents(group.variants).map(torrentChip),
+                    isPreparing: prepareState.isPreparing,
+                    disabled: !prepareState.source,
+                    onPrepare: key => {
+                      const chosen = group.variants.find(variant => torrentResultKey(variant) === key) || result;
+                      setSelectedQualityByGroup(previous => ({ ...previous, [group.key]: torrentResultKey(chosen) }));
+                      void prepareMovieTorrent(chosen, group.variants);
+                    },
+                  }}
+                  prepared={prepareState.primaryFile ? preparedActionsFor(prepareState.torrentKey, prepareState.primaryFile) : null}
+                />
+              );
+
+              // Titles with no poster at all are drawn as a plain full-width row (details and buttons), not an empty poster box.
+              if (isPosterless(group)) {
+                return (
+                  <div key={group.key || (group.title + '-' + index)} className="col-span-full flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 sm:flex-row sm:items-center sm:gap-5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <a href={imdbTitleHref} target="_blank" rel="noreferrer" className="text-sm font-semibold text-slate-100 hover:text-cyan-300" title="Open on IMDb">{mediaDisplayTitle}</a>
+                        {mediaDisplayYear ? <span className="text-xs text-slate-500">{mediaDisplayYear}</span> : null}
+                        {displayImdbRating?.imdbRating ? <span className="text-xs font-bold text-amber-300">IMDb {displayImdbRating.imdbRating.toFixed(1)}</span> : null}
+                      </div>
+                      {mediaMetadata?.overview ? <p className="mt-1 line-clamp-2 text-xs text-slate-400">{mediaMetadata.overview}</p> : null}
+                    </div>
+                    <div className="w-full sm:w-72 sm:shrink-0">{actionButtons}</div>
+                  </div>
+                );
+              }
 
               // Normal searches use a poster-first two-state card. Clicking the poster
               // opens the Prepare/details card; clicking it again returns here.
@@ -330,8 +397,6 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
                 );
               }
 
-              const prepareState = prepareStateFor(result);
-              const playBusy = nexStreamResolvingId !== null || (nexStreamLoading && normalizeGroupTitle(nexStreamLoadingTitle) === normalizeGroupTitle(mediaDisplayTitle || group.title));
               return (
                 <MoviePrepareCard
                   key={group.key || (group.title + '-' + index)}
@@ -376,47 +441,7 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
                   onSelectVariant={() => {}}
                   variantsAriaLabel=""
                   prepared={null}
-                  actions={
-                    <MovieActionButtons
-                      title={mediaDisplayTitle}
-                      year={mediaMetadata?.year || group.year}
-                      tmdbId={mediaMetadata?.tmdbId || mediaMetadata?.id || posterResult?.tmdbId || posterResult?.id}
-                      play={{
-                        disabled: playBusy,
-                        resolving: playBusy,
-                        onClick: () => {
-                          if (titleMatches.length > 0) {
-                            void playWithNexStream(titleMatches[0]);
-                            return;
-                          }
-                          const tmdbId = Number(mediaMetadata?.tmdbId || mediaMetadata?.id);
-                          if (Number.isInteger(tmdbId) && tmdbId > 0) {
-                            void playWithNexStream({
-                              id: tmdbId,
-                              title: mediaDisplayTitle || group.title,
-                              date: String(mediaMetadata?.year || group.year || ''),
-                              overview: mediaMetadata?.overview || '',
-                              poster: mediaMetadata?.posterUrl || null,
-                              type: 'movie',
-                            });
-                          } else {
-                            void searchNexStreamTitles(mediaDisplayTitle || group.title, 'movie');
-                          }
-                        },
-                      }}
-                      prepare={orderTorrents(group.variants).length === 0 ? undefined : {
-                        chips: orderTorrents(group.variants).map(torrentChip),
-                        isPreparing: prepareState.isPreparing,
-                        disabled: !prepareState.source,
-                        onPrepare: key => {
-                          const chosen = group.variants.find(variant => torrentResultKey(variant) === key) || result;
-                          setSelectedQualityByGroup(previous => ({ ...previous, [group.key]: torrentResultKey(chosen) }));
-                          void prepareMovieTorrent(chosen, group.variants);
-                        },
-                      }}
-                      prepared={prepareState.primaryFile ? preparedActionsFor(prepareState.torrentKey, prepareState.primaryFile) : null}
-                    />
-                  }
+                  actions={actionButtons}
                 />
               );
             })}

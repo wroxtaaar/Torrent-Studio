@@ -81,6 +81,11 @@ export function usePosterWorkers({ posterBackgroundGenerationRef, posterResolveC
             await new Promise(resolve => window.setTimeout(resolve, 250));
           }
 
+          // Nothing found for this title: remember it so the search list can show it as a plain row (no empty poster box).
+          if (generation === posterBackgroundGenerationRef.current) {
+            setPosterOverrides(prev => (prev['none:' + key] ? prev : { ...prev, ['none:' + key]: '1' }));
+          }
+
           // One delayed retry gives transient provider failures another chance.
           const attempts = posterBackgroundAttemptsRef.current.get(key) || 0;
           if (attempts < 1 && generation === posterBackgroundGenerationRef.current) {
