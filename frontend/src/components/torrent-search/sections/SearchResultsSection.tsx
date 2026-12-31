@@ -246,8 +246,9 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
 
               const prepareState = prepareStateFor(result);
               const playBusy = nexStreamResolvingId !== null || (nexStreamLoading && normalizeGroupTitle(nexStreamLoadingTitle) === normalizeGroupTitle(mediaDisplayTitle || group.title));
-              const actionButtons = (
+              const actionButtons = (inline: boolean) => (
                 <MovieActionButtons
+                  inline={inline}
                   title={mediaDisplayTitle}
                   year={mediaMetadata?.year || group.year}
                   tmdbId={mediaMetadata?.tmdbId || mediaMetadata?.id || posterResult?.tmdbId || posterResult?.id}
@@ -300,7 +301,7 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
                       </div>
                       {mediaMetadata?.overview ? <p className="mt-1 line-clamp-2 text-xs text-slate-400">{mediaMetadata.overview}</p> : null}
                     </div>
-                    <div className="w-full sm:w-72 sm:shrink-0">{actionButtons}</div>
+                    <div className="w-full sm:w-72 sm:shrink-0">{actionButtons(true)}</div>
                   </div>
                 );
               }
@@ -441,7 +442,7 @@ export function SearchResultsSection({ vm }: { vm: PanelModel }) {
                   onSelectVariant={() => {}}
                   variantsAriaLabel=""
                   prepared={null}
-                  actions={actionButtons}
+                  actions={actionButtons(false)}
                 />
               );
             })}

@@ -309,14 +309,14 @@ export const MoviePrepareCard: React.FC<MoviePrepareCardProps> = ({
   return (
     <div
       className={[
-        'relative min-w-0 has-[[data-sizes-open]]:z-40 rounded-xl border border-slate-800 bg-slate-900 p-2 hover:bg-slate-800/80 transition sm:rounded-none sm:border-0 sm:bg-transparent sm:p-2 sm:px-4 sm:py-4 lg:flex lg:flex-col lg:self-start lg:h-fit lg:rounded-[14px] lg:border lg:border-slate-800 lg:bg-slate-900 lg:p-0 lg:hover:-translate-y-1 lg:hover:border-slate-700',
+        'relative min-w-0 has-[[data-sizes-open]]:z-40 rounded-xl border border-slate-800 bg-slate-900 p-0 hover:bg-slate-800/80 transition sm:rounded-none sm:border-0 sm:bg-transparent sm:p-2 sm:px-4 sm:py-4 lg:flex lg:flex-col lg:self-start lg:h-fit lg:rounded-[14px] lg:border lg:border-slate-800 lg:bg-slate-900 lg:p-0 lg:hover:-translate-y-1 lg:hover:border-slate-700',
         className || 'z-0',
       ].join(' ')}
     >
       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 lg:flex-col lg:items-stretch lg:gap-0">
         <div className="min-w-0 flex-1 lg:w-full">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-3 lg:flex-col lg:gap-0">
-            <div data-movie-poster-slot="true" data-poster-waiting={!posterSrc ? "true" : "false"} className="relative w-full sm:w-24 shrink-0 aspect-[2/3] rounded-lg overflow-hidden border border-slate-800 bg-slate-950 shadow-md lg:w-full lg:rounded-none lg:border-0 lg:shadow-none">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-0 sm:gap-3 lg:flex-col lg:gap-0">
+            <div data-movie-poster-slot="true" data-poster-waiting={!posterSrc ? "true" : "false"} className="relative w-full sm:w-24 shrink-0 aspect-[2/3] rounded-t-xl rounded-b-none sm:rounded-lg overflow-hidden border-0 sm:border border-slate-800 bg-slate-950 sm:shadow-md lg:w-full lg:rounded-none lg:border-0 lg:shadow-none">
               {posterSrc ? (
                 <>
                   <img
@@ -390,7 +390,7 @@ export const MoviePrepareCard: React.FC<MoviePrepareCardProps> = ({
               )}
             </div>
 
-            <div className="min-w-0 flex-1 lg:w-full lg:flex-none lg:p-3">
+            <div className="min-w-0 flex-1 p-2 sm:p-0 lg:w-full lg:flex-none lg:p-3">
               <div className="flex items-start gap-2">
                 <div className="hidden sm:flex lg:hidden p-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 shrink-0">
                   <Database className="w-3.5 h-3.5 text-cyan-400" />

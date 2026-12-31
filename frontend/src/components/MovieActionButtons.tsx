@@ -27,6 +27,8 @@ export interface MovieActionChip {
 }
 
 export interface MovieActionButtonsProps {
+  /** Play, Play HD and Download side by side in one row (used by the full-width rows). */
+  inline?: boolean;
   /** Used in labels and for the Webtor / HD lookups together with year and tmdbId. */
   title: string;
   year?: number | string | null;
@@ -169,7 +171,7 @@ export const torrentChip = (row: TorrentSearchResult): MovieActionChip => ({
  *   Play HD   Nuvio file -> pop-up (browser, VLC recommended); torrent up to the size limit -> Seedr; larger -> Webtor player
  *   Download  Nuvio file -> browser download; torrent up to the size limit -> Seedr; larger -> Webtor's page for the torrent
  */
-export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, year, tmdbId, play, prepare, prepared }) => {
+export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, year, tmdbId, play, prepare, prepared, inline = false }) => {
   const [large, setLarge] = useState<TorrentSearchResult[]>([]);
   const [hint, setHint] = useState('');
   const [hd, setHd] = useState<NuvioStreamOption[]>([]);
@@ -314,7 +316,7 @@ export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, y
   // A two-column grid: Play and Play HD take half the row each (the whole row when only one of them exists) and
   // Download takes the full row under them.
   const playButtons = (play ? 1 : 0) + (byId('play-hd') ? 1 : 0);
-  const playSpan = playButtons === 1 ? 'col-span-2' : 'col-span-1';
+  const playSpan = playButtons === 1 && !inline ? 'col-span-2' : 'col-span-1';
   const playTiles = [
     play && (
       <button key="play" type="button" disabled={play.disabled} onClick={play.onClick}
@@ -334,10 +336,20 @@ export const MovieActionButtons: React.FC<MovieActionButtonsProps> = ({ title, y
 
   return (
     <div className="min-w-0 space-y-2">
-      {playTiles.length > 0 && <div className="grid grid-cols-2 gap-1.5">{playTiles}</div>}
-      {panelFor('play-hd')}
-      {downloadTile && <div className="grid grid-cols-2 gap-1.5">{tile(downloadTile, 'col-span-2')}</div>}
-      {panelFor('download')}
+      {inline ? (
+        <>
+          <div className="grid grid-cols-3 gap-1.5">{playTiles}{downloadTile && tile(downloadTile)}</div>
+          {panelFor('play-hd')}
+          {panelFor('download')}
+        </>
+      ) : (
+        <>
+          {playTiles.length > 0 && <div className="grid grid-cols-2 gap-1.5">{playTiles}</div>}
+          {panelFor('play-hd')}
+          {downloadTile && <div className="grid grid-cols-2 gap-1.5">{tile(downloadTile, 'col-span-2')}</div>}
+          {panelFor('download')}
+        </>
+      )}
 
       {prepared && (
         <div>
