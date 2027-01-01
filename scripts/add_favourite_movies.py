@@ -12,6 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 MOVIES = [  # (tmdbId, title, year)
     (24420, "The Time Traveler's Wife", 2009),
     (2135, "The Time Machine", 2002),
+    (603692, "John Wick: Chapter 4", 2023),
+    (11890, "Oscar", 1991),
+    (116745, "The Secret Life of Walter Mitty", 2013),
+    (218, "The Terminator", 1984),
+    (280, "Terminator 2: Judgment Day", 1991),
+    (296, "Terminator 3: Rise of the Machines", 2003),
+    (534, "Terminator Salvation", 2009),
+    (87101, "Terminator Genisys", 2015),
+    (290859, "Terminator: Dark Fate", 2019),
 ]
 
 
