@@ -72,9 +72,9 @@ const WebtorSeasonsModal: React.FC<{
   }, [onClose]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={`Play or download ${title} on Webtor`}
+    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`Play or download ${title} on Webtor`}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-slate-700/80 bg-slate-950 shadow-2xl sm:rounded-3xl">
+      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-950 shadow-2xl">
         <header className="flex shrink-0 items-center gap-2 border-b border-slate-800 px-4 py-3">
           {season && chips.length > 1 && (
             <button type="button" onClick={() => setSeasonId('')} aria-label="Back to seasons" className="shrink-0 rounded-full bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white"><ArrowLeft className="h-4 w-4" /></button>
