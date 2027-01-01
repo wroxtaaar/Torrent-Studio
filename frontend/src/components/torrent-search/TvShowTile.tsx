@@ -54,7 +54,7 @@ export const TvShowTile: React.FC<{
       variantsAriaLabel={`Seasons and quality for ${show.title}`}
       prepared={null}
       actions={releases.length > 0 ? (
-        <TvSeasonActions releases={releases} onPlay={onPlay} tmdbId={show.id}
+        <TvSeasonActions title={show.title} releases={releases} onPlay={onPlay} tmdbId={show.id}
           onWebtorDownload={row => { openWebtorDownload(String(row.magnetUrl)); }} />
       ) : undefined}
       directStream={{ label: 'Play', disabled: false, onClick: onPlay }}

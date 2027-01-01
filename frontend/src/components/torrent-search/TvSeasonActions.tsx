@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Download, Play } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ChevronRight, Download, Play, Users, X } from 'lucide-react';
 import type { TorrentSearchResult } from '../../api/types.ts';
 import { formatBytes } from '../../utils/formatters.ts';
-import { QualityPanel, tileClass } from '../MovieActionButtons.tsx';
+import { GLOW, tileClass } from '../MovieActionButtons.tsx';
 import { BUCKET_LABELS, BUCKET_ORDER, formatLabelOf, resolutionBucket, visibleBuckets, type ResolutionBucket } from './actionOrdering.ts';
 import { torrentQualityDetails, torrentResultKey } from './grouping.ts';
 
@@ -33,86 +34,112 @@ export function groupByQuality(rows: TorrentSearchResult[]): { bucket: Resolutio
   })));
 }
 
-/**
- * Series actions, same layout as the movie card: season chips (only when there is more than one season), then
- * [Play] [Play HD] and a full-width [Download]. Download opens the 720p / 1080p / 4K bar for the chosen season; picking a
- * size opens that pack on Webtor. Play HD opens the same bar (Webtor plays and downloads), so there is no pop-up.
- */
-export const TvSeasonActions: React.FC<{
-  releases: TorrentSearchResult[];
-  onPlay: () => void;
-  onWebtorDownload: (row: TorrentSearchResult) => void;
-  tmdbId?: number | string;
-}> = ({ releases, onPlay, onWebtorDownload, tmdbId }) => {
-  // Release year of each season (best effort; chips stay S1, S2 ... when unknown).
-  const [seasonYears, setSeasonYears] = useState<Record<string, string>>({});
+/** Release year of each season (best effort; the list just omits years when unknown). */
+function useSeasonYears(tmdbId?: number | string): Record<string, string> {
+  const [years, setYears] = useState<Record<string, string>>({});
   useEffect(() => {
     if (!tmdbId) return;
     let live = true;
     fetch('/api/nexstream/season-years?tmdb_id=' + encodeURIComponent(String(tmdbId)))
       .then(res => (res.ok ? res.json() : null))
-      .then(data => { if (live && data && data.years) setSeasonYears(data.years); })
+      .then(data => { if (live && data && data.years) setYears(data.years); })
       .catch(() => undefined);
     return () => { live = false; };
   }, [tmdbId]);
-  const chips = useMemo(() => groupBySeason(releases.filter(row => row.magnetUrl)), [releases]);
-  const [seasonId, setSeasonId] = useState('');
-  const [openPanel, setOpenPanel] = useState<'' | 'hd' | 'download'>('');
-  // With several seasons nothing is chosen until the person taps a season bubble; a single season is chosen for them.
-  const season = chips.length === 1 ? chips[0] : chips.find(chip => chip.id === seasonId);
-  const buckets = useMemo(() => groupByQuality(season?.rows || []).map(group => ({
-    bucket: group.bucket,
-    label: BUCKET_LABELS[group.bucket],
-    items: group.rows.map(row => ({
-      key: torrentResultKey(row),
-      label: `${formatBytes(Number(row.size) || 0)} · ${formatLabelOf(torrentQualityDetails(row).label)} · ▲${Number(row.seeders) || 0}`,
-      title: String(row.title || ''),
-      onPick: () => onWebtorDownload(row),
-    })),
-  })), [season, onWebtorDownload]);
+  return years;
+}
 
-  return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-1.5">
-        <button type="button" onClick={onPlay} className={tileClass + ' ' + (chips.length > 0 ? 'col-span-1' : 'col-span-2') + ' border border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25'}>
-          <Play className="h-3 w-3 shrink-0 fill-current" /><span>Play</span>
-        </button>
-        {chips.length > 0 && (
-          <button type="button" aria-expanded={openPanel === 'hd'} onClick={() => setOpenPanel(open => (open === 'hd' ? '' : 'hd'))}
-            className={tileClass + ' col-span-1 border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'}>
-            <Play className="h-3 w-3 shrink-0 fill-current" /><span>Play HD</span>
-            <ChevronDown aria-hidden="true" className={'h-3 w-3 shrink-0 transition-transform ' + (openPanel === 'hd' ? 'rotate-180' : '')} />
-          </button>
-        )}
-        {chips.length > 0 && (
-          <button type="button" aria-expanded={openPanel === 'download'} onClick={() => setOpenPanel(open => (open === 'download' ? '' : 'download'))}
-            className={tileClass + ' col-span-2 bg-cyan-500 text-slate-950 hover:bg-cyan-400'}>
-            <Download className="h-3 w-3 shrink-0" /><span>Download</span>
-            <ChevronDown aria-hidden="true" className={'h-3 w-3 shrink-0 transition-transform ' + (openPanel === 'download' ? 'rotate-180' : '')} />
-          </button>
-        )}
-      </div>
-      {openPanel && chips.length > 0 && (
-        <div className="space-y-2">
-          {chips.length > 1 && (
-            <div role="tablist" aria-label="Season" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-              {chips.map(chip => {
-                const on = chip.id === season?.id;
-                return (
-                  <button key={chip.id} role="tab" aria-selected={on} type="button" onClick={() => setSeasonId(chip.id)}
-                    className={'shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold transition ' + (on ? 'border-cyan-300 bg-cyan-500/25 text-white shadow-[0_0_12px_rgba(34,211,238,0.5)]' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800')}>
-                    {chip.label}
-                    {/^s\d+$/.test(chip.id) && seasonYears[chip.id.slice(1)] ? <span className="ml-1 text-[10px] font-medium opacity-70">{seasonYears[chip.id.slice(1)]}</span> : null}
-                  </button>
-                );
-              })}
-            </div>
+/** Pop-up behind the Webtor button: pick a season, then a quality and size; the pick opens that pack on Webtor. */
+const WebtorSeasonsModal: React.FC<{
+  title: string;
+  chips: SeasonChip[];
+  seasonYears: Record<string, string>;
+  onPick: (row: TorrentSearchResult) => void;
+  onClose: () => void;
+}> = ({ title, chips, seasonYears, onPick, onClose }) => {
+  // A single season skips the season list.
+  const [seasonId, setSeasonId] = useState(chips.length === 1 ? chips[0].id : '');
+  const season = chips.find(chip => chip.id === seasonId);
+  const qualities = useMemo(() => groupByQuality(season?.rows || []), [season]);
+  const yearOf = (chip: SeasonChip) => (/^s\d+$/.test(chip.id) ? seasonYears[chip.id.slice(1)] || '' : '');
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={`Play or download ${title} on Webtor`}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-slate-700/80 bg-slate-950 shadow-2xl sm:rounded-3xl">
+        <header className="flex shrink-0 items-center gap-2 border-b border-slate-800 px-4 py-3">
+          {season && chips.length > 1 && (
+            <button type="button" onClick={() => setSeasonId('')} aria-label="Back to seasons" className="shrink-0 rounded-full bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white"><ArrowLeft className="h-4 w-4" /></button>
           )}
-          {season && buckets.length > 0 && (
-            <QualityPanel key={season.id} buckets={buckets} ariaLabel={(openPanel === 'hd' ? 'Play HD' : 'Download') + ': choose a resolution, then a size (opens Webtor)'} close={() => setOpenPanel('')} />
-          )}
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-base font-extrabold text-white">{title}</h2>
+            <p className="text-[11px] text-slate-400">{season ? `${season.label}${yearOf(season) ? ' · ' + yearOf(season) : ''} · choose quality` : 'Choose a season'} · Webtor plays and downloads</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 rounded-full bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white"><X className="h-4 w-4" /></button>
+        </header>
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-4">
+          {!season && chips.map(chip => (
+            <button key={chip.id} type="button" onClick={() => setSeasonId(chip.id)}
+              className="flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-left transition hover:border-cyan-400/50 hover:bg-slate-800">
+              <span className="text-sm font-extrabold text-white">{chip.label === 'Complete series' ? chip.label : 'Season ' + chip.label.slice(1)}</span>
+              {yearOf(chip) && <span className="text-xs text-slate-400">{yearOf(chip)}</span>}
+              <ChevronRight className="ml-auto h-4 w-4 text-slate-500" />
+            </button>
+          ))}
+          {season && qualities.map(group => (
+            <section key={group.bucket} aria-label={BUCKET_LABELS[group.bucket]} className="space-y-1.5">
+              <h3 className={'inline-block rounded-lg border px-2 py-0.5 text-xs font-extrabold ' + GLOW[group.bucket].idle}>{BUCKET_LABELS[group.bucket]}</h3>
+              {group.rows.map(row => (
+                <button key={torrentResultKey(row)} type="button" title={String(row.title || '')} onClick={() => { onPick(row); onClose(); }}
+                  className="flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-left transition hover:border-cyan-400/50 hover:bg-slate-800">
+                  <span className="text-sm font-extrabold text-white">{formatBytes(Number(row.size) || 0)}</span>
+                  <span className="text-[11px] text-slate-400">{formatLabelOf(torrentQualityDetails(row).label)}</span>
+                  <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-slate-400"><Users className="h-3 w-3" />{Number(row.seeders) || 0}</span>
+                </button>
+              ))}
+            </section>
+          ))}
+          {season && qualities.length === 0 && <p className="py-6 text-center text-sm text-slate-400">No packs for this season.</p>}
         </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+/**
+ * Series actions: two full-width buttons. "Direct play" opens the VidRift / NexStream picker; "Play / Download on Webtor"
+ * opens a pop-up where the person picks a season, then a quality and size, which opens that pack on Webtor.
+ */
+export const TvSeasonActions: React.FC<{
+  title?: string;
+  releases: TorrentSearchResult[];
+  onPlay: () => void;
+  onWebtorDownload: (row: TorrentSearchResult) => void;
+  tmdbId?: number | string;
+}> = ({ title = 'Series', releases, onPlay, onWebtorDownload, tmdbId }) => {
+  const seasonYears = useSeasonYears(tmdbId);
+  const chips = useMemo(() => groupBySeason(releases.filter(row => row.magnetUrl)), [releases]);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="grid grid-cols-1 gap-1.5">
+      <button type="button" onClick={onPlay} className={tileClass + ' border border-violet-400/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25'}>
+        <Play className="h-3 w-3 shrink-0 fill-current" /><span>Direct play</span>
+      </button>
+      {chips.length > 0 && (
+        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={tileClass + ' bg-cyan-500 text-slate-950 hover:bg-cyan-400'}>
+          <Download className="h-3 w-3 shrink-0" /><span>Play / Download on Webtor</span>
+        </button>
       )}
+      {open && <WebtorSeasonsModal title={title} chips={chips} seasonYears={seasonYears} onPick={onWebtorDownload} onClose={() => setOpen(false)} />}
     </div>
   );
 };
