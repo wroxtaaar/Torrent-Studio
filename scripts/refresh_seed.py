@@ -145,20 +145,27 @@ def warm_regional_tv_catalogues(base, include_existing=False):
         # The endpoint serves a saved snapshot when one exists; the weekly run must rebuild it from TMDB.
         rebuild = "&refresh=true" if os.getenv("REFRESH_SCOPE") == "weekly" else ""
         url = f"{base}/api/tv/catalogue/{key}?page=1{rebuild}"
-        try:
-            with urllib.request.urlopen(url, timeout=180) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-            results = payload.get("results")
-            if not isinstance(results, list) or not results:
-                failures.append(f"{key}: empty or invalid results")
-                print(f"WARNING: regional TV cache warm returned no results for {key}", flush=True)
-                continue
-            print(f"Regional TV cache warmed: {key} ({len(results)} rows, {payload.get('totalPages', 1)} pages)", flush=True)
-        except Exception as exc:
-            failures.append(f"{key}: {exc}")
-            print(f"WARNING: regional TV cache warm failed for {key}: {exc}", flush=True)
+        # TMDB can be slow for a list like indian-trending: allow 10 minutes and try twice before giving up.
+        for attempt in (1, 2):
+            try:
+                with urllib.request.urlopen(url, timeout=600) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                results = payload.get("results")
+                if not isinstance(results, list) or not results:
+                    raise ValueError("empty or invalid results")
+                print(f"Regional TV cache warmed: {key} ({len(results)} rows, {payload.get('totalPages', 1)} pages)", flush=True)
+                break
+            except Exception as exc:
+                if attempt == 2:
+                    failures.append(f"{key}: {exc}")
+                print(f"WARNING: regional TV cache warm failed for {key} (attempt {attempt}): {exc}", flush=True)
     if failures:
-        raise RuntimeError("Regional TV cache refresh incomplete: " + "; ".join(failures))
+        message = "Regional TV cache refresh incomplete: " + "; ".join(failures)
+        # The weekly run allows partial results: a slow web-series list must not stop the movie lists from publishing.
+        if os.getenv("REGIONAL_CACHE_ALLOW_PARTIAL", "").lower() in ("1", "true", "yes"):
+            print("WARNING: " + message + " (continuing; the saved list stays)", flush=True)
+            return
+        raise RuntimeError(message)
 
 
 def refresh_regional_tv_new(env, data_dir):
