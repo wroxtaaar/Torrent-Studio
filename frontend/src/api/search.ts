@@ -1,5 +1,6 @@
 import type { TorrentSearchResult, MarvelCatalogueResponse, TvCataloguePage, MovieCatalogueKey, SearchMediaMetadata, SearchMediaMetadataResponse, ImdbRatingResult, MovieCataloguePage, MovieOttAvailability, SectionCacheDocument, NuvioStreamOption } from './types.ts';
 import { API_BASE, apiFetch } from './http.ts';
+import { fetchStaticSection, staticTorrentOptions } from './staticData.ts';
 
 const sectionCacheRequests = new Map<string, Promise<SectionCacheDocument>>();
 
@@ -9,7 +10,8 @@ export const searchApi = {
     const existing = sectionCacheRequests.get(key);
     if (existing) return existing;
     const request = (async () => {
-      const res = await apiFetch('/api/sections/' + encodeURIComponent(key), {
+      // Hosted frontend: the saved copy next to the page first (no backend wake-up), the backend if it is missing.
+      const res = (await fetchStaticSection(key)) || await apiFetch('/api/sections/' + encodeURIComponent(key), {
         cache: 'no-store',
       });
       const body = await res.text();
@@ -68,6 +70,10 @@ export const searchApi = {
       params.set('year', year);
     }
     if (!params.has('tmdb_id') && !params.has('title')) return [];
+    if (section === 'all' && params.has('tmdb_id')) {
+      const saved = await staticTorrentOptions(String(params.get('tmdb_id')), media, params.get('large') === 'true');
+      if (saved) return saved;
+    }
     const res = await apiFetch('/api/sections/' + encodeURIComponent(section) + '/torrent-options?' + params.toString(), {
       signal,
     });

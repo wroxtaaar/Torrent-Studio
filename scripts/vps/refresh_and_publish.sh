@@ -12,6 +12,7 @@
 #   TMDB_API_KEY=... TMDB_READ_ACCESS_TOKEN=... WATCHMODE_API_KEY=... OMDB_API_KEY=...
 #   GH_TOKEN=<fine-grained token: Contents read/write on this repo>
 #   RENDER_DEPLOY_HOOK=https://api.render.com/deploy/srv-...?key=...
+#   PAGES_DEPLOY_HOOK=<Cloudflare Pages deploy hook URL>   (optional; see docs/cloudflare-pages.md)
 set -euo pipefail
 # Everything runs inside a function so that `git pull` replacing this file mid-run is harmless.
 main() {
@@ -72,6 +73,10 @@ gh release view cache-data -R "$REPO" >/dev/null 2>&1 || \
   --repository "$REPO"
 
 curl -fsS -X POST "$RENDER_DEPLOY_HOOK" >/dev/null && echo "Render deploy triggered"
+# Optional: rebuild the Cloudflare Pages frontend so its static data is the new bundle (PAGES_DEPLOY_HOOK in the env file).
+if [ -n "${PAGES_DEPLOY_HOOK:-}" ]; then
+  curl -fsS -X POST "$PAGES_DEPLOY_HOOK" >/dev/null && echo "Pages deploy triggered" || echo "Pages deploy hook failed; continuing"
+fi
 }
 main "$@"
 exit $?
